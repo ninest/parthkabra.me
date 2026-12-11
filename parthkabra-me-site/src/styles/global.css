@@ -90,3 +90,80 @@ html[data-theme-color] {
 .callout > :last-child {
   margin-bottom: 0;
 }
+
+/* ` ```component:messages ` blocks: a conversation as chat bubbles, mine (Sent) on the right and
+   everyone else's (Received) on the left. Bubbles sent in quick succession make a Group: the corners
+   on the sender's side tighten between them, and the last one's tail corner stays tight. */
+.messages {
+  --bubble-radius: 1.25rem;
+  --bubble-tight: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  margin-block: calc(var(--spacing) * 8);
+}
+.message-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.message-sent {
+  align-items: flex-end;
+}
+.message-received {
+  align-items: flex-start;
+}
+.messages .message-sender {
+  margin: 0 0 calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+}
+.message {
+  max-width: min(85%, 36rem);
+  min-width: 0;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
+  border-radius: var(--bubble-radius);
+  font-weight: 500;
+}
+.message-sent .message {
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+  border-bottom-right-radius: var(--bubble-tight);
+}
+.message-sent .message + .message {
+  border-top-right-radius: var(--bubble-tight);
+}
+.message-received .message {
+  background-color: var(--color-muted);
+  color: var(--color-foreground);
+  border-bottom-left-radius: var(--bubble-tight);
+}
+.message-received .message + .message {
+  border-top-left-radius: var(--bubble-tight);
+}
+.messages .message > * {
+  margin-block: calc(var(--spacing) * 3) 0;
+}
+.messages .message > :first-child {
+  margin-top: 0;
+}
+.messages .message p {
+  line-height: 1.6;
+}
+.messages .message a {
+  color: inherit;
+}
+.messages .message pre {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  margin-block: calc(var(--spacing) * 3) 0;
+  border-radius: calc(var(--bubble-radius) - var(--spacing) * 2);
+}
+.messages .message-sent .message :not(pre) > code {
+  background-color: color-mix(in srgb, var(--color-background) 18%, transparent);
+}
+.messages .message-received .message :not(pre) > code {
+  background-color: var(--color-background);
+}

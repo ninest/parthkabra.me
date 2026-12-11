@@ -7,6 +7,7 @@ import { inputClasses } from "../components/input";
 import { render as renderDiagram } from "pele";
 import { codeToHtml } from "shiki";
 import { bodyOf, byPath, fileDir, mediaUrl, type Item } from "./content";
+import { readMessages } from "./messages";
 
 export type Rendered = { html: string; hasSubscribeForm: boolean };
 
@@ -90,6 +91,15 @@ export async function render(i: Item): Promise<Rendered> {
         const title = props.title ? `<p class="callout-title">${escape(props.title)}</p>` : "";
         const inner = await marked.parse(body);
         code.html = `<aside class="callout callout-${props.variant ?? "default"}">${title}${inner}</aside>`;
+      } else if (lang === "component:messages") {
+        const groups = await Promise.all(
+          readMessages(code.text).map(async (g) => {
+            const name = g.sender ? `<p class="message-sender">${escape(g.sender)}</p>` : "";
+            const bubbles = await Promise.all(g.messages.map(async (m) => `<div class="message">${await marked.parse(m.body)}</div>`));
+            return `<div class="message-group message-${g.kind}">${name}${bubbles.join("")}</div>`;
+          }),
+        );
+        code.html = `<div class="messages">${groups.join("")}</div>`;
       } else if (lang === "component:mermaid") {
         code.html = `<figure class="diagram">${renderDiagram(parseFence(code.text).body).svg}</figure>`;
       } else if (lang === "component:subscribe-form") {
