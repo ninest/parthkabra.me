@@ -1,5 +1,5 @@
 // Renders a page's markdown to HTML. Handles what the content guide promises: `[[path|label]]` links,
-// images beside the page, and ` ```component:… ` fences.
+// images beside the page, ` ```prompt ` fences and ` ```component:… ` fences.
 import { Marked, type Tokens } from "marked";
 import { markedSmartypants } from "marked-smartypants";
 import { buttonClasses } from "../components/button";
@@ -58,6 +58,18 @@ const SUBSCRIBE_FORM = `<form id="subscribe-form" class="not-typography mt-6 fle
   </div>
 </form>`;
 
+/** A ` ```prompt ` fence: the text exactly as written, wrapped, with a title (`prompt title="…"`) and a
+ *  Copy button, which components/prompt-copy-script.astro makes work. */
+function promptBlock(info: string, text: string): string {
+  const m = /\btitle=(?:"([^"]*)"|'([^']*)'|(\S+))/.exec(info);
+  const title = m?.[1] ?? m?.[2] ?? m?.[3] ?? "Prompt";
+  // A <pre>, so smartypants leaves its quotes straight and the copy matches what was written.
+  return `<div class="prompt not-typography">
+  <div class="prompt-header"><span class="prompt-title">${escape(title)}</span><button type="button" class="prompt-copy ${buttonClasses("outline", "sm")}">Copy</button></div>
+  <pre class="prompt-text">${escape(text)}</pre>
+</div>`;
+}
+
 /** Page `i`'s body as HTML. */
 export async function render(i: Item): Promise<Rendered> {
   const dir = fileDir(i);
@@ -86,7 +98,9 @@ export async function render(i: Item): Promise<Rendered> {
       if (token.type !== "code") return;
       const code = token as Tokens.Code & { html?: string };
       const lang = (code.lang ?? "").split(/\s/)[0]!;
-      if (lang === "component:alert") {
+      if (lang === "prompt") {
+        code.html = promptBlock(code.lang ?? "", code.text);
+      } else if (lang === "component:alert") {
         const { props, body } = parseFence(code.text);
         const title = props.title ? `<p class="callout-title">${escape(props.title)}</p>` : "";
         const inner = await marked.parse(body);

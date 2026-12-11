@@ -1,0 +1,35 @@
+---
+// Makes the Copy button on ` ```prompt ` blocks (drawn by lib/markdown.ts) copy the prompt's text.
+// On every page, since posts, micro threads and lists can all show one.
+---
+
+<script>
+  // navigator.clipboard exists only on HTTPS and localhost; elsewhere (the dev server over the
+  // tailnet) fall back to selecting a hidden textarea and copying that.
+  async function copy(text: string) {
+    if (navigator.clipboard) return navigator.clipboard.writeText(text);
+    const $area = Object.assign(document.createElement("textarea"), { value: text });
+    $area.style.cssText = "position:fixed;opacity:0";
+    document.body.append($area);
+    $area.select();
+    const ok = document.execCommand("copy");
+    $area.remove();
+    if (!ok) throw new Error("copy failed");
+  }
+
+  document.addEventListener("click", async (e) => {
+    const $button = (e.target as Element | null)?.closest<HTMLButtonElement>(".prompt-copy");
+    const $prompt = $button?.closest(".prompt");
+    const text = $prompt?.querySelector(".prompt-text")?.textContent;
+    if (!$button || !$prompt || text == null) return;
+    try {
+      await copy(text);
+      $button.textContent = "Copied";
+      window.track("prompt_copied", { page: location.pathname, prompt_title: $prompt.querySelector(".prompt-title")?.textContent ?? "" });
+    } catch {
+      $button.textContent = "Couldn't copy";
+    }
+    clearTimeout(Number($button.dataset.timer));
+    $button.dataset.timer = String(setTimeout(() => ($button.textContent = "Copy"), 2000));
+  });
+</script>
