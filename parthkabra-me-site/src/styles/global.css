@@ -93,7 +93,7 @@ html[data-theme-color] {
 
 /* ` ```component:messages ` blocks: a conversation as chat bubbles, mine (Sent) on the right and
    everyone else's (Received) on the left. Bubbles sent in quick succession make a Group: the corners
-   on the sender's side tighten between them, and the last one's tail corner stays tight. */
+   on the sender's side tighten where two of them meet. A lone bubble keeps a tight tail corner. */
 .messages {
   --bubble-radius: 1.25rem;
   --bubble-tight: 0.3rem;
@@ -130,6 +130,8 @@ html[data-theme-color] {
 .message-sent .message {
   background-color: var(--color-foreground);
   color: var(--color-background);
+}
+.message-sent .message:is(:only-of-type, :not(:last-child)) {
   border-bottom-right-radius: var(--bubble-tight);
 }
 .message-sent .message + .message {
@@ -138,6 +140,8 @@ html[data-theme-color] {
 .message-received .message {
   background-color: var(--color-muted);
   color: var(--color-foreground);
+}
+.message-received .message:is(:only-of-type, :not(:last-child)) {
   border-bottom-left-radius: var(--bubble-tight);
 }
 .message-received .message + .message {
