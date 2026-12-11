@@ -147,6 +147,24 @@ html[data-theme-color] {
 .message-received .message + .message {
   border-top-left-radius: var(--bubble-tight);
 }
+.messages .message img {
+  display: block;
+  margin-block: calc(var(--spacing) * 3) 0;
+  border-radius: calc(var(--bubble-radius) - var(--spacing) * 2);
+}
+/* A Photo: the picture alone, clipped to the bubble's shape, up to about two thirds of the column */
+.messages .message-photo {
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  max-width: min(65%, 22rem);
+}
+.messages .message-photo img {
+  margin: 0;
+  border-radius: 0;
+  max-height: 28rem;
+  object-fit: cover;
+}
 .messages .message > * {
   margin-block: calc(var(--spacing) * 3) 0;
 }

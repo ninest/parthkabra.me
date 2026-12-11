@@ -95,7 +95,7 @@ export async function render(i: Item): Promise<Rendered> {
         const groups = await Promise.all(
           readMessages(code.text).map(async (g) => {
             const name = g.sender ? `<p class="message-sender">${escape(g.sender)}</p>` : "";
-            const bubbles = await Promise.all(g.messages.map(async (m) => `<div class="message">${await marked.parse(m.body)}</div>`));
+            const bubbles = await Promise.all(g.messages.map(async (m) => `<div class="message${m.photo ? " message-photo" : ""}">${await marked.parse(m.body)}</div>`));
             return `<div class="message-group message-${g.kind}">${name}${bubbles.join("")}</div>`;
           }),
         );

@@ -13,8 +13,10 @@
 //
 // A Received message with no name, straight after another Received one, keeps that one's sender.
 // Consecutive messages from the same side and sender make a Group, drawn as bubbles in quick succession.
+// A message that's only images (`![Alt](photo.png)`, one or more) is a Photo for each, drawn as the
+// picture itself with no bubble around it, as iMessage does.
 
-export type Message = { body: string };
+export type Message = { body: string; photo: boolean };
 export type Group = { kind: "sent" | "received"; sender: string | null; messages: Message[] };
 
 const MARKER = /^(>>|<<)[ \t]+(.*)$/;
@@ -55,10 +57,19 @@ export function readMessages(text: string): Group[] {
       prev && prev.kind === kind && prev.sender === sender
         ? prev
         : (groups.push({ kind, sender, messages: [] }), groups.at(-1)!);
-    group.messages.push({ body: "" });
+    group.messages.push({ body: "", photo: false });
     current = [rest];
   }
   close();
-  for (const g of groups) g.messages = g.messages.filter((m) => m.body !== "");
+  for (const g of groups) g.messages = g.messages.filter((m) => m.body !== "").flatMap(photos);
   return groups.filter((g) => g.messages.length > 0);
+}
+
+const IMAGE = /!\[[^\]]*\]\([^)]*\)/g;
+
+/** Message `m` as one Photo per image when it's nothing but images, or else as it is. */
+function photos(m: Message): Message[] {
+  const images = m.body.match(IMAGE);
+  if (!images || m.body.replace(IMAGE, "").trim() !== "") return [m];
+  return images.map((body) => ({ body, photo: true }));
 }
