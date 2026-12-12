@@ -126,7 +126,9 @@ export async function render(i: Item): Promise<Rendered> {
         // Someone else's post (a tweet, a toot, a comment), copied here so it outlives its source
         const { props, body } = parseFence(code.text);
         const handle = props.handle ? `<span class="quote-handle">${escape(props.handle)}</span>` : "";
-        const who = props.name || handle ? `<figcaption class="quote-who"><span class="quote-name">${escape(props.name ?? "")}</span>${handle}</figcaption>` : "";
+        // Their picture, saved beside the page; without one, a plain grey circle
+        const avatar = props.avatar ? `<img class="quote-avatar" src="${/^(https?:)?\//.test(props.avatar) ? escape(props.avatar) : mediaUrl(`${dir}/${props.avatar}`)}" alt="" loading="lazy">` : `<span class="quote-avatar"></span>`;
+        const who = props.name || handle ? `<figcaption class="quote-who">${avatar}<span class="quote-name">${escape(props.name ?? "")}</span>${handle}</figcaption>` : "";
         const when = props.date ? new Date(props.date) : null;
         if (when && isNaN(+when)) throw new Error(`${i.path}: a quote's date isn't a date: ${props.date}`);
         const date = when ? `<time datetime="${escape(props.date!)}">${when.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}</time>` : "";

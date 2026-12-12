@@ -240,7 +240,11 @@
 /* ` ```component:quote ` blocks: someone else's post, kept here as a card: who, what they wrote (pictures
    and all), then when and where. */
 .quote { overflow: hidden; margin-block: 1.8em; padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); }
-.quote-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-bottom: 8px; line-height: 1.35; }
+.quote-who { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; margin-bottom: 10px; line-height: 1.3; }
+.quote .quote-avatar { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; background: var(--muted); object-fit: cover; box-shadow: none; }
+.quote-name { align-self: end; }
+.quote-handle { align-self: start; }
+.quote-name:last-child { align-self: center; grid-row: span 2; }
 .quote-name { font-weight: 650; }
 .quote-handle, .quote-foot { color: var(--muted-foreground); font-size: var(--t-small); }
 .quote blockquote > * + * { margin-top: 0.75em; }
