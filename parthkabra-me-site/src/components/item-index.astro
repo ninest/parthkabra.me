@@ -1,0 +1,39 @@
+---
+// A list of rows by year, with pills that show one kind at a time. The home page's index of everything and the
+// Blog, Projects, Work and Micro pages are all this list, opened on a different pill.
+import KindPills from "./kind-pills.astro";
+import type { Group } from "../lib/rows";
+
+type Props = { groups: Group[]; show?: "all" | "post" | "project" | "work" | "micro"; filters?: boolean; class?: string };
+const { groups, show = "all", filters = true, class: className } = Astro.props;
+const rows = groups.flatMap((g) => g.rows);
+const counts = Object.fromEntries(["post", "project", "work", "micro"].map((k) => [k, rows.filter((r) => r.kind === k).length]));
+---
+
+<section class:list={["index", className]} data-index data-show={show}>
+  {filters && <KindPills show={show} counts={counts} />}
+  {
+    groups.map((g) => (
+      <div class="year">
+        <h2>{g.label}</h2>
+        <div>
+          {g.rows.map((r) => (
+            <a class:list={["row", r.kind === "micro" && "row-note"]} data-kind={r.kind} href={r.href} target={r.external ? "_blank" : undefined} rel={r.external ? "noopener" : undefined}>
+              <span class={`dot k-${r.kind}`} />
+              <span class="row-text">
+                <span class="row-title">
+                  {r.title}
+                  {r.icon && <img class="inline-logo" src={r.icon} alt="" />}
+                </span>
+                <span class="row-desc">{r.kind === "post" ? r.meta : r.desc}</span>
+              </span>
+              {r.kind === "micro" && r.meta && <span class="count">{r.meta}</span>}
+              {r.image && <img class="thumb" src={r.image} alt="" loading="lazy" />}
+              <span class="row-when">{r.when.slice(0, 3)}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</section>

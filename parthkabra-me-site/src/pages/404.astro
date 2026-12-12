@@ -1,11 +1,13 @@
 ---
-import SidebarLayout from "../components/sidebar-layout.astro";
+import Site from "../layouts/Site.astro";
 import { routes } from "../utils/links";
 ---
 
-<SidebarLayout head={{ title: "Not found" }} breadcrumbs={[{ label: "Parth Kabra", href: "/" }]}>
-  <h1 class="text-3xl font-black">Page not found</h1>
-  <p class="mt-2 text-muted-foreground">
-    This page doesn't exist, or it has moved. Try the search, or see <a href={routes.all} class="underline text-primary">all posts</a>.
-  </p>
-</SidebarLayout>
+<Site head={{ title: "Not found" }}>
+  <main class="col">
+    <header class="page-head">
+      <h1>Page not found</h1>
+      <p class="tagline">This page doesn't exist, or it has moved. Try <a href={routes.search}>the search</a>, or see <a href={routes.all}>all posts</a>.</p>
+    </header>
+  </main>
+</Site>

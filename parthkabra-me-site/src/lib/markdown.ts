@@ -1,5 +1,5 @@
 // Renders a page's markdown to HTML. Handles what the content guide promises: `[[path|label]]` links,
-// images beside the page, ` ```prompt ` fences and ` ```component:… ` fences.
+// images beside the page, ` ```prompt ` fences, ` ```component:… ` fences and Symbols (./symbols.ts).
 import { Marked, type Tokens } from "marked";
 import { markedSmartypants } from "marked-smartypants";
 import { buttonClasses } from "../components/button";
@@ -8,8 +8,11 @@ import { render as renderDiagram } from "pele";
 import { codeToHtml } from "shiki";
 import { bodyOf, byPath, fileDir, mediaUrl, type Item } from "./content";
 import { readMessages } from "./messages";
+import { drawSymbols } from "./symbols";
 
-export type Rendered = { html: string; hasSubscribeForm: boolean };
+/** A heading in a page's contents: `depth` 0 is the page's top level of headings, 1 the level under it. */
+export type TocEntry = { id: string; text: string; depth: number };
+export type Rendered = { html: string; hasSubscribeForm: boolean; toc: TocEntry[] };
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const slugify = (s: string) =>
@@ -114,6 +117,25 @@ export async function render(i: Item): Promise<Rendered> {
           }),
         );
         code.html = `<div class="messages">${groups.join("")}</div>`;
+      } else if (lang === "component:aside") {
+        // A side note: in the margin beside where it's written (`side: left` or `right`), with an optional `label`
+        const { props, body } = parseFence(code.text);
+        const label = props.label ? `<p class="sidenote-label">${escape(props.label)}</p>` : "";
+        code.html = `<aside class="sidenote sidenote-${props.side === "left" ? "left" : "right"} not-typography">${label}${await marked.parse(body)}</aside>`;
+      } else if (lang === "component:gallery") {
+        // A strip of pictures to scroll sideways, one `![alt](file)` a line
+        const imgs = (await marked.parse(code.text)).replace(/<\/?p>/g, "").replace(/ loading="lazy"/g, "");
+        code.html = `<div class="gallery not-typography" data-gallery><div class="gallery-track">${imgs}</div><button type="button" class="gallery-nav gallery-prev" aria-label="Previous pictures">&larr;</button><button type="button" class="gallery-nav gallery-next" aria-label="More pictures">&rarr;</button></div>`;
+      } else if (lang === "component:buttons") {
+        // Links as buttons, one a line; a line starting `primary:` is the main one
+        const lines = code.text.split("\n").map((l) => l.trim()).filter(Boolean);
+        const buttons = await Promise.all(
+          lines.map(async (l) => {
+            const main = /^primary:\s*/.test(l);
+            return (await marked.parseInline(l.replace(/^primary:\s*/, ""))).replace("<a ", `<a class="btn${main ? " btn-primary" : ""}" `);
+          }),
+        );
+        code.html = `<div class="actions not-typography">${buttons.join("")}</div>`;
       } else if (lang === "component:mermaid") {
         code.html = `<figure class="diagram">${renderDiagram(parseFence(code.text).body).svg}</figure>`;
       } else if (lang === "component:subscribe-form") {
@@ -150,5 +172,13 @@ export async function render(i: Item): Promise<Rendered> {
     },
   });
 
-  return { html: await marked.parse(bodyOf(i)), hasSubscribeForm };
+  // A picture alone in its paragraph is a figure
+  const html = drawSymbols(await marked.parse(bodyOf(i))).replace(/<p>(<img [^>]+>)<\/p>/g, '<p class="fig">$1</p>');
+
+  // The contents: the page's top level of headings and the level under it
+  const headings = [...html.matchAll(/<h([2-4]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)].map((m) => ({ depth: +m[1]!, id: m[2]!, text: m[3]!.replace(/<[^>]+>/g, "").trim() }));
+  const top = Math.min(...headings.map((h) => h.depth));
+  const toc = headings.filter((h) => h.depth <= top + 1).map((h) => ({ ...h, depth: h.depth - top }));
+
+  return { html, hasSubscribeForm, toc };
 }

@@ -1,120 +1,115 @@
 ---
-import SidebarLayout from "../components/sidebar-layout.astro";
-import MicroblogSidebar from "../components/microblog/microblog-sidebar.astro";
-import CategoryList from "../components/category-list.astro";
-import { assetUrl, ofKind, site, workByOrder } from "../lib/content";
+import ArrowUpRight from "../components/icons/arrow-up-right.astro";
+import Cards from "../components/cards.astro";
+import Copy from "../components/icons/copy.astro";
+import ItemIndex from "../components/item-index.astro";
+import Site from "../layouts/Site.astro";
+import { site, workByOrder } from "../lib/content";
+import { rowOf, timeline, toolRows } from "../lib/rows";
 import { getPageUrl, routes } from "../utils/links";
 
-const { now, nowSince, links } = site();
-const work = workByOrder().filter((w) => w.frontmatter.featured);
-const projects = ofKind("project").filter((p) => p.frontmatter.featured);
-const posts = ofKind("post").slice(0, 10);
+const { links, email, phone } = site();
 const isExternal = (url: string) => /^https?:/.test(url);
+// The profile links, with the email and phone (which copy) in place of the contact page, and the feed last
+const profiles = links.filter((l) => l.url !== getPageUrl("contact") && l.url !== routes.rss);
+const feed = links.filter((l) => l.url === routes.rss);
+const copied = [email, phone].filter((v) => v !== undefined);
+
+// The current job, and how long it has run: "Since January 2025, 1 yr 11 mo"
+const work = workByOrder().map(rowOf);
+const [job, ...earlier] = work;
+const started = new Date((job!.start || job!.date).slice(0, 10) + "T12:00:00");
+const months = (new Date().getFullYear() - started.getFullYear()) * 12 + new Date().getMonth() - started.getMonth();
+const span = [months >= 12 && `${Math.floor(months / 12)} yr`, months % 12 > 0 && `${months % 12} mo`].filter(Boolean).join(" ");
+const since = started.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+const groups = timeline();
+const projects = groups.flatMap((g) => g.rows).filter((r) => r.kind === "project" && r.featured).slice(0, 6);
 ---
 
-<SidebarLayout
+<Site
   head={{
     fullTitle: "Parth Kabra — Software Engineer",
     description: "Parth Kabra is a full-stack software engineer building at the intersection of AI, product, and UX.",
   }}
 >
-  <section>
-    <h2 class="font-bold">Currently</h2>
-    <p class="ml-5 mt-1">Software engineer @ Wayfair</p>
-  </section>
-
-  <section class="mt-8">
-    <h2 class="font-bold">Links</h2>
-    <p class="ml-5 mt-1">
-      {
-        links.map((link, i) => (
-          <span><a href={link.url} target={isExternal(link.url) ? "_blank" : undefined} class="underline text-primary">{link.title}</a>{i < links.length - 1 && ", "}</span>
-        ))
-      }
-    </p>
-  </section>
-
-  <section class="mt-8">
-    <h2 class="font-bold">About</h2>
-    <p class="ml-5 mt-1">
-      Full-stack engineer building at the intersection of AI, product, and UX. From tools used at scale to AI-powered consumer products, I like turning ideas into software people actually use.{" "}
-      <a class="text-primary underline" href={getPageUrl("about")}>Read more</a>
-    </p>
-  </section>
-
-  <section class="mt-8">
-    <div class="flex items-center justify-between">
-      <h2 class="font-bold">Work</h2>
-      <a href={routes.work} class="underline text-primary">View all</a>
-    </div>
-    <table class="ml-5 mt-1 w-[calc(100%-1.25rem)] border-collapse border border-border">
-      <tbody>
+  <main class="col">
+    <section class="intro">
+      <h1>Full-stack engineer building at the intersection of AI, product, and UX.</h1>
+      <p>
+        From tools used at scale to AI-powered consumer products, I like turning ideas into software people actually use.{" "}
+        <a href={getPageUrl("about")}>More about me</a>
+      </p>
+      <ul class="chips">
+        {profiles.map((l) => <li><a class="chip" href={l.url} target={isExternal(l.url) ? "_blank" : undefined}>{l.title}<ArrowUpRight /></a></li>)}
         {
-          work.map((ex, i) => (
-            <tr class={i % 2 === 1 ? "bg-muted" : ""}>
-              <td class="border border-border">
-                <a href={ex.href} class="block py-1 px-2">
-                  <span class="inline-flex items-center gap-1.5">
-                    <span class="inline-block w-4 h-4 shrink-0">
-                      {ex.frontmatter.icon && <img src={assetUrl(ex, ex.frontmatter.icon)} alt={`${ex.title} logo`} class="w-4 h-4" />}
-                    </span>
-                    {ex.title}
-                  </span>
-                </a>
-              </td>
-              <td class="border border-border text-right tabular-nums">
-                <a href={ex.href} class="block py-1 px-2">{ex.frontmatter.dateline}</a>
-              </td>
-            </tr>
+          copied.map((value) => (
+            <li>
+              <button type="button" class="chip" data-copy={value} title="Copy">
+                <span class="chip-text">{value}</span>
+                <span class="chip-done">Copied</span>
+                <Copy />
+              </button>
+            </li>
           ))
         }
-      </tbody>
-    </table>
-  </section>
+        {feed.map((l) => <li><a class="chip" href={l.url}>{l.title}<ArrowUpRight /></a></li>)}
+      </ul>
+    </section>
 
-  <section class="mt-8">
-    <div class="flex items-center justify-between">
-      <h2 class="font-bold">Recent Projects</h2>
-      <a href={routes.projects} class="underline text-primary">View all</a>
-    </div>
-    <ul class="mt-1 ml-3 space-y-2 list-none">
-      {
-        projects.map((p) => (
-          <li class="pl-5 before:content-['-'] before:absolute before:left-0 relative">
-            <a href={p.href} class="underline text-primary">{p.title}</a>: <span>{p.description}</span>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+    <section class="sec">
+      <div class="sec-head"><h2>Work</h2></div>
+      <div class="work-boxes">
+        <a class="box" href={job!.href}>
+          <span class="box-top">Currently{job!.icon && <img src={job!.icon} alt="" />}</span>
+          <span>
+            <span class="box-title">{job!.desc} at {job!.title}</span>
+            <span class="box-sub">Since {since}, {span}</span>
+          </span>
+        </a>
+        <a class="box" href={routes.work}>
+          <span class="box-top">Before<ArrowUpRight /></span>
+          <span>
+            <span class="box-title">All work</span>
+            <span class="box-sub">{earlier.slice(0, 3).map((w) => w.title).join(", ")} and {earlier.length - 3} more</span>
+          </span>
+        </a>
+      </div>
+    </section>
 
-  <section class="mt-8">
-    <div class="flex items-center justify-between">
-      <h2 class="font-bold">Posts</h2>
-      <a href={routes.all} class="underline text-primary">View all</a>
-    </div>
-    <ul class="ml-5 mt-1 space-y-1.5">
-      {
-        posts.map((post) => (
-          <li>
-            <a href={post.href} target={post.external ? "_blank" : undefined} rel={post.external ? "noopener" : undefined} class="underline text-primary">{post.title}</a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+    <section class="sec">
+      <div class="sec-head"><h2>Projects</h2><a href={routes.projects}>All</a></div>
+      <Cards rows={projects} />
+    </section>
 
-  <CategoryList indent />
+    <ItemIndex groups={groups} class="sec" />
 
-  <section slot="sidebar" class="mt-8 border-l-[3px] border-primary bg-primary/6 p-3">
-    <div class="flex items-baseline justify-between">
-      <h2 class="font-bold">Now</h2>
-      {nowSince && <span class="tabular-nums text-muted-foreground">{nowSince}</span>}
-    </div>
-    <p class="mt-1">{now}</p>
-  </section>
+    <section class="sec">
+      <div class="sec-head"><h2>Tools</h2><a href={routes.tools}>All</a></div>
+      <Cards rows={toolRows()} />
+    </section>
+  </main>
+</Site>
 
-  <div slot="sidebar" class="mt-8">
-    <MicroblogSidebar />
-  </div>
-</SidebarLayout>
+<script>
+  // A chip with a value copies it
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // no clipboard API on a page that isn't served securely
+      const $t = Object.assign(document.createElement("textarea"), { value: text });
+      document.body.append($t);
+      $t.select();
+      document.execCommand("copy");
+      $t.remove();
+    }
+  };
+  for (const $chip of document.querySelectorAll<HTMLElement>("[data-copy]")) {
+    $chip.addEventListener("click", () => {
+      copy($chip.dataset.copy!);
+      $chip.classList.add("is-copied");
+      setTimeout(() => $chip.classList.remove("is-copied"), 1400);
+    });
+  }
+</script>

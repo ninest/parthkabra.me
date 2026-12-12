@@ -1,25 +1,12 @@
 ---
-import SidebarLayout from "../../components/sidebar-layout.astro";
-import { ofKind } from "../../lib/content";
-
-const tools = ofKind("tool");
+import Cards from "../../components/cards.astro";
+import Site from "../../layouts/Site.astro";
+import { toolRows } from "../../lib/rows";
 ---
 
-<SidebarLayout head={{ title: "Tools", description: "Small tools that run in the browser" }} breadcrumbs={[{ label: "Parth Kabra", href: "/" }, { label: "Tools" }]}>
-  <h1 class="text-3xl font-black">Tools</h1>
-
-  <section class="mt-8">
-    <ul class="space-y-4">
-      {
-        tools.map((t) => (
-          <li>
-            <a href={t.href} class="block">
-              <div class="font-bold">{t.title}</div>
-              <div>{t.description}</div>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-</SidebarLayout>
+<Site head={{ title: "Tools", description: "Small tools that run in the browser" }}>
+  <main class="col">
+    <header class="page-head"><h1>Tools</h1></header>
+    <Cards rows={toolRows()} dated />
+  </main>
+</Site>

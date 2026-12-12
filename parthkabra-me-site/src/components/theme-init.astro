@@ -6,9 +6,7 @@
       var isDark = stored === "dark" || (stored !== "light" && prefersDark);
       if (isDark) document.documentElement.classList.add("dark");
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta && !document.documentElement.dataset.themeColor) {
-        meta.content = isDark ? "#0a0a0a" : "#ffffff";
-      }
+      if (meta) meta.content = isDark ? "#0a0a0a" : "#ffffff";
     } catch (e) {}
   })();
 </script>

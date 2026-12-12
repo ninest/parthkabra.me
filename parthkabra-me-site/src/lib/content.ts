@@ -120,11 +120,17 @@ export const ofKind = (kind: Kind) => items().filter((i) => i.kind === kind).sor
 export const byPath = (path: string) => allItems().find((i) => i.path === path);
 export const hasPage = (i: Item) => !i.external && i.kind !== "tool";
 
-/** The site-wide status line and profile links from `site.md`. */
+/** The site-wide settings from `site.md`: the status line, the profile links, and the email and phone to copy. */
 export function site() {
   const fm = entries().find((e) => e.path === "site")!.frontmatter;
   const [, since, now] = /^(\d{4}\/\d{2})?\s*(.*)$/.exec(String(fm.status ?? ""))!;
-  return { now: now!, nowSince: since, links: fm.links as { title: string; url: string }[] };
+  return {
+    now: now!,
+    nowSince: since,
+    links: fm.links as { title: string; url: string }[],
+    email: fm.email as string | undefined,
+    phone: fm.phone as string | undefined,
+  };
 }
 
 /** A page's markdown with its frontmatter removed. */
@@ -196,12 +202,6 @@ export function excerpt(i: Item, max = 190): string {
 export const assetUrl = (i: Pick<Item, "file">, name: string) =>
   /^(https?:)?\//.test(name) ? name : mediaUrl(`${fileDir(i)}/${name}`);
 
-/** The first image in a page's body, if any. */
-export function firstImage(i: Item): string | undefined {
-  const name = /!\[[^\]]*\]\(([^)\s]+)/.exec(bodyOf(i))?.[1];
-  return name && !/\.(mp4|mov|webm)$/i.test(name) ? assetUrl(i, name) : undefined;
-}
-
 /** Work, most recent first. */
 export const workByOrder = () =>
   ofKind("work").sort((a, b) => (b.frontmatter.order ?? 0) - (a.frontmatter.order ?? 0));
@@ -212,13 +212,6 @@ export function microThreads(): Item[][] {
     .filter((m) => threadRoot(m) === m)
     .map(thread)
     .sort((a, b) => b.at(-1)!.date.localeCompare(a.at(-1)!.date));
-}
-
-/** The chronological list of writing: posts and the first note of each thread. */
-export function ledger(): Item[] {
-  return items()
-    .filter((i) => i.kind === "post" || (i.kind === "micro" && threadRoot(i) === i))
-    .sort(newestFirst);
 }
 
 /** Formats an ISO date: long is "April 20, 2026", short is "Apr 20". */

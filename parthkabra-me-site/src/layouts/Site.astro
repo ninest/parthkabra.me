@@ -1,0 +1,15 @@
+---
+// Every page but a tool's: the bar, then the page in one centred column.
+import Base, { type Head } from "./Base.astro";
+import SiteHeader from "../components/site-header.astro";
+
+type Props = { head?: Head; section?: string };
+const { head, section } = Astro.props;
+---
+
+<Base head={head}>
+  <div class="site">
+    <SiteHeader section={section} />
+    <slot />
+  </div>
+</Base>

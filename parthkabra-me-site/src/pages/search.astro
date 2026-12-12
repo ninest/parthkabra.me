@@ -1,0 +1,78 @@
+---
+// Search on a page of its own: a box, the kind pills with how many results each holds, and the results, best
+// match first. Every row is on the page already, hidden; a search shows the ones it finds, in its order.
+import SearchIcon from "../components/icons/search.astro";
+import KindPills from "../components/kind-pills.astro";
+import Site from "../layouts/Site.astro";
+import { searchRows } from "../lib/rows";
+import { routes } from "../utils/links";
+
+---
+
+<Site head={{ title: "Search" }} section={routes.search}>
+  <main class="col search" data-search data-index data-state="idle" data-show="all">
+    <label class="search-box">
+      <SearchIcon />
+      <input type="search" id="search-input" placeholder="Search posts, projects, work and notes" autocomplete="off" autofocus aria-label="Search" />
+    </label>
+    <KindPills />
+    <div id="search-results">
+      {
+        searchRows().map((r) => (
+          <a class="row result" data-kind={r.kind} data-url={r.href} data-title={r.title} href={r.href} target={r.external ? "_blank" : undefined} rel={r.external ? "noopener" : undefined} hidden>
+            <span class={`dot k-${r.kind}`} />
+            <span class="result-text">
+              <span class="row-title">
+                {r.title}
+                {r.icon && <img class="inline-logo" src={r.icon} alt="" />}
+              </span>
+              {r.desc && <span class="result-desc">{r.desc}</span>}
+              {r.meta && <span class="result-meta">{r.meta}</span>}
+            </span>
+            {r.image && <img class="thumb" src={r.image} alt="" loading="lazy" />}
+          </a>
+        ))
+      }
+    </div>
+    <p class="search-none">Nothing found.</p>
+  </main>
+</Site>
+
+<script>
+  import { search } from "../lib/search";
+
+  const $page = document.querySelector<HTMLElement>("[data-search]")!;
+  const $input = document.getElementById("search-input") as HTMLInputElement;
+  const $results = document.getElementById("search-results")!;
+  const rows = new Map([...$results.querySelectorAll<HTMLElement>("[data-url]")].map(($r) => [$r.dataset.url!, $r]));
+
+  async function run() {
+    const query = $input.value.trim();
+    const hits = query ? await search(query) : [];
+    if ($input.value.trim() !== query) return; // typed on while the index loaded
+    for (const $r of rows.values()) $r.hidden = true;
+    const counts: Record<string, number> = {};
+    let shown = 0;
+    for (const hit of hits) {
+      const $row = hit.url ? rows.get(hit.url) : undefined;
+      if (!$row) continue;
+      $row.hidden = false;
+      $results.append($row);
+      counts[$row.dataset.kind!] = (counts[$row.dataset.kind!] ?? 0) + 1;
+      shown++;
+    }
+    for (const $c of $page.querySelectorAll<HTMLElement>("[data-count]")) $c.textContent = query ? String(counts[$c.dataset.count!] ?? 0) : "";
+    $page.dataset.state = !query ? "idle" : shown ? "found" : "none";
+    if (query) window.track("search_performed", { query, result_count: shown });
+  }
+
+  let debounceTimer: ReturnType<typeof setTimeout>;
+  $input.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(run, 150);
+  });
+  $results.addEventListener("click", (e) => {
+    const $row = (e.target as Element).closest<HTMLElement>("[data-url]");
+    if ($row) window.track("search_result_clicked", { result_title: $row.dataset.title, result_type: $row.dataset.kind });
+  });
+</script>

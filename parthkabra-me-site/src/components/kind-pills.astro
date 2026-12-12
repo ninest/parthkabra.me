@@ -1,0 +1,34 @@
+---
+// The pills over a list of rows: Everything, then one a kind. Pressing one shows only that kind of row in the
+// list around it (the element with data-index; the hiding itself is CSS, on its data-show).
+type Props = { show?: string; counts?: Record<string, number> };
+const { show = "all", counts } = Astro.props;
+const KINDS = [
+  { key: "post", label: "Posts" },
+  { key: "project", label: "Projects" },
+  { key: "work", label: "Work" },
+  { key: "micro", label: "Notes" },
+];
+---
+
+<div class="filters">
+  <button type="button" data-filter="all" class:list={[show === "all" && "on"]}>Everything</button>
+  {
+    KINDS.map((k) => (
+      <button type="button" data-filter={k.key} class:list={[show === k.key && "on"]}>
+        <span class={`dot k-${k.key}`} />
+        {k.label} <span class="soft" data-count={k.key}>{counts?.[k.key]}</span>
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  document.addEventListener("click", (e) => {
+    const $pill = (e.target as Element).closest<HTMLElement>("[data-filter]");
+    const $list = $pill?.closest<HTMLElement>("[data-index]");
+    if (!$pill || !$list) return;
+    $list.dataset.show = $pill.dataset.filter;
+    for (const $b of $list.querySelectorAll("[data-filter]")) $b.classList.toggle("on", $b === $pill);
+  });
+</script>

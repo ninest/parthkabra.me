@@ -1,0 +1,17 @@
+---
+// The Blog, Projects, Work and Micro pages: the index of everything, opened on one kind.
+import ItemIndex from "./item-index.astro";
+import Site from "../layouts/Site.astro";
+import type { Head } from "../layouts/Base.astro";
+import { timeline } from "../lib/rows";
+
+type Props = { title: string; head: Head; show: "post" | "project" | "work" | "micro" };
+const { title, head, show } = Astro.props;
+---
+
+<Site head={head} section={Astro.url.pathname.replace(/\/$/, "")}>
+  <main class="col">
+    <header class="page-head"><h1>{title}</h1></header>
+    <ItemIndex groups={timeline()} show={show} />
+  </main>
+</Site>

@@ -1,0 +1,42 @@
+---
+// A page's contents: a quiet stack of lines at the left, one a heading, that opens into the list on hover.
+// With no margin to sit in (a phone, a narrow window) it is a button at the top right, once the reader has
+// scrolled, and opens on a tap.
+import type { TocEntry } from "../lib/markdown";
+
+type Props = { toc: TocEntry[] };
+const { toc } = Astro.props;
+---
+
+<aside class="toc" data-toc aria-label="Contents">
+  <ol>
+    {toc.map((t) => <li class={`d${t.depth}`}><a href={`#${t.id}`}>{t.text}</a></li>)}
+  </ol>
+  <div class="toc-lines" data-toc-toggle>
+    {toc.map((t) => <a href={`#${t.id}`} class={`d${t.depth}`} tabindex="-1" aria-hidden="true" />)}
+  </div>
+</aside>
+
+<script>
+  const $toc = document.querySelector<HTMLElement>("[data-toc]");
+  if ($toc) {
+    const links = [...$toc.querySelectorAll<HTMLAnchorElement>("a[href^='#']")];
+    const ids = [...new Set(links.map((a) => a.hash.slice(1)))];
+    const headings = ids.map((id) => document.getElementById(id)).filter((el) => el !== null);
+
+    // The contents follow the reader: the last heading above the top fifth of the window is the current one
+    const follow = () => {
+      const current = headings.filter((h) => h.getBoundingClientRect().top < innerHeight * 0.2).at(-1);
+      for (const a of links) a.classList.toggle("is-active", !!current && a.hash === "#" + current.id);
+      document.body.classList.toggle("is-scrolled", scrollY > 160);
+    };
+    addEventListener("scroll", () => requestAnimationFrame(follow), { passive: true });
+    follow();
+
+    $toc.addEventListener("click", (e) => {
+      const el = e.target as Element;
+      if (el.closest("[data-toc-toggle]")) $toc.classList.toggle("is-open");
+      else if (el.closest("a")) $toc.classList.remove("is-open");
+    });
+  }
+</script>

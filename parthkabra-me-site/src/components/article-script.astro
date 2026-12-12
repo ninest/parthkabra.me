@@ -1,0 +1,12 @@
+---
+// What an article's own pieces need: a gallery's arrows scroll it by most of its width.
+---
+
+<script>
+  document.addEventListener("click", (e) => {
+    const arrow = (e.target as Element).closest(".gallery-nav");
+    const track = arrow?.closest("[data-gallery]")?.querySelector(".gallery-track");
+    if (!arrow || !track) return;
+    track.scrollBy({ left: (arrow.classList.contains("gallery-next") ? 1 : -1) * track.clientWidth * 0.8, behavior: "smooth" });
+  });
+</script>

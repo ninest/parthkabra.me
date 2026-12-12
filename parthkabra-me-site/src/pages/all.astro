@@ -1,18 +1,5 @@
 ---
-import CategoryList from "../components/category-list.astro";
-import PostList from "../components/post-list.astro";
-import SidebarLayout from "../components/sidebar-layout.astro";
-import { ofKind } from "../lib/content";
-
-const posts = ofKind("post");
+import ListPage from "../components/list-page.astro";
 ---
 
-<SidebarLayout head={{ title: "All posts", description: "All posts on Parth Kabra's website" }} breadcrumbs={[{ label: "Parth Kabra", href: "/" }, { label: "All" }]}>
-  <h1 class="text-3xl font-black">All posts ({posts.length})</h1>
-
-  <section class="mt-8">
-    <PostList posts={posts} />
-  </section>
-
-  <CategoryList slot="sidebar" />
-</SidebarLayout>
+<ListPage title="Blog" show="post" head={{ title: "All posts", description: "All posts on Parth Kabra's website" }} />

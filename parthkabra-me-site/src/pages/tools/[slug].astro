@@ -1,18 +1,13 @@
 ---
-// A tool gets the whole viewport under a slim navbar; the one form-like tool sits in the normal page.
+// A tool gets the whole viewport under a slim bar; the one form-like tool sits in a page under the same bar.
 import Base from "../../layouts/Base.astro";
 import AbsolutelyWrite from "../../components/tools/AbsolutelyWrite.astro";
 import AIMapMaker from "../../components/tools/AIMapMaker.astro";
 import AverageLocationCalculator from "../../components/tools/AverageLocationCalculator.astro";
 import DuplicateWordFinder from "../../components/tools/DuplicateWordFinder.astro";
 import MapDrawer from "../../components/tools/MapDrawer.astro";
-import FilledNavbar from "../../components/filled-navbar.astro";
-import Navbar from "../../components/navbar.astro";
-import PageTitle from "../../components/page-title.astro";
-import Search from "../../components/search.astro";
-import { bodyOf, formatDate, ofKind, type Item } from "../../lib/content";
-import { pageTheme } from "../../lib/theme";
-import { routes } from "../../utils/links";
+import ToolBar from "../../components/tools/tool-bar.astro";
+import { bodyOf, ofKind, type Item } from "../../lib/content";
 
 const COMPONENTS = {
   "absolutely-write": { Tool: AbsolutelyWrite, fill: true },
@@ -32,45 +27,25 @@ export function getStaticPaths() {
 
 const { item, name } = Astro.props as { item: Item; name: Name };
 const { Tool, fill } = COMPONENTS[name];
-const theme = pageTheme(item);
-const color = theme.navbarColor;
-const crumbs = [
-  { label: "Parth Kabra", href: routes.home },
-  { label: "Tools", href: routes.tools },
-];
-const head = { title: item.title, description: item.description, themeColor: color };
+const head = { title: item.title, description: item.description };
 ---
 
 <Base head={head}>
   {
     fill ? (
       <div class="fixed inset-0 flex flex-col">
-        {color ? (
-          <FilledNavbar color={color} class="py-3" links={false} breadcrumbs={[...crumbs, { label: item.title }]} />
-        ) : (
-          <div class="px-4 py-3 border-b border-border bg-background">
-            <Navbar links={false} breadcrumbs={[...crumbs, { label: item.title }]} />
-          </div>
-        )}
+        <ToolBar title={item.title} />
         <main class="flex-1 min-h-0 relative">
           <Tool />
         </main>
       </div>
     ) : (
       <>
-        {color && <FilledNavbar color={color} breadcrumbs={crumbs} />}
+        <ToolBar title={item.title} />
         <div class="px-4">
-          <div class:list={["max-w-300 mx-auto", color ? "mb-16" : "my-16"]}>
-            {!color && <Navbar breadcrumbs={crumbs} />}
-            <div class:list={["mt-8 flex flex-col md:flex-row gap-12 lg:gap-24", !color && "md:mt-16"]}>
-              <div class="flex-1 min-w-0">
-                <PageTitle title={item.title} theme={theme} />
-                <p class="mt-2 text-muted-foreground">{formatDate(item.date, "month")} · {item.description}</p>
-              </div>
-              <div class="hidden md:block md:w-72 lg:w-84 shrink-0">
-                <Search />
-              </div>
-            </div>
+          <div class="max-w-300 mx-auto my-12">
+            <h1 class="text-3xl font-bold">{item.title}</h1>
+            <p class="mt-2 text-muted-foreground">{item.description}</p>
             <main class="mt-8">
               <Tool />
             </main>

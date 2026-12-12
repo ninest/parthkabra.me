@@ -6,6 +6,7 @@ export const routes = {
   work: "/work",
   microblog: "/micro",
   tools: "/tools",
+  search: "/search",
   about: "/about",
   llms: "/llms.txt",
   rss: "/rss.xml",

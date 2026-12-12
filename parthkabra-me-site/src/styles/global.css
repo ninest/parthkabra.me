@@ -1,11 +1,12 @@
 @import "tailwindcss";
 @import "./typography.css";
 @import "./fonts.css";
+@import "./site.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: "Allo", sans-serif;
+  --font-sans: "Inter Variable", sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -37,12 +38,6 @@
   --muted-foreground: var(--color-neutral-400);
   --border: var(--color-neutral-800);
   --error: var(--color-red-400);
-}
-
-/* A page's `theme.navbar.color` is also its accent, the exact colour in light and dark alike so that
-   the title always matches the page's logo. */
-html[data-theme-color] {
-  --primary: var(--page-color);
 }
 
 /* Code: Shiki's two palettes, switched by the theme toggle rather than the OS setting */
@@ -108,7 +103,7 @@ html[data-theme-color] {
   --pele-surface-alt: var(--border);
   --pele-border: var(--border);
   --pele-accent: var(--primary);
-  --pele-font: "Allo", sans-serif;
+  --pele-font: "Inter Variable", sans-serif;
 }
 
 /* ` ```component:alert ` blocks */

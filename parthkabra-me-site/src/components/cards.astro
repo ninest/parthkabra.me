@@ -1,0 +1,20 @@
+---
+// Colour cards, three across: a project or a tool as its title and description on its own colour.
+// `dated` adds the month each was made at its foot.
+import type { Row } from "../lib/rows";
+
+type Props = { rows: Row[]; dated?: boolean };
+const { rows, dated = false } = Astro.props;
+---
+
+<div class="cards">
+  {
+    rows.map((r) => (
+      <a class="card" href={r.href} style={`--ground:${r.color}`}>
+        <span class="card-title">{r.title}</span>
+        <span class="card-desc">{r.desc}</span>
+        {dated && <span class="card-when">{r.when}</span>}
+      </a>
+    ))
+  }
+</div>

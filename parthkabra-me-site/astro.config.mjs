@@ -18,6 +18,5 @@ export default defineConfig({
   integrations: [content, sitemap({ filter: (page) => !draftPostPaths().has(new URL(page).pathname) })],
   devToolbar: { enabled: false },
   server: { host: "0.0.0.0", port: 2102 },
-  // Tailwind only reaches tool pages: src/styles/tools.css is the one file that imports it.
   vite: { plugins: [tailwindcss()], server: { allowedHosts: ["hel", ".ts.net"] } },
 });

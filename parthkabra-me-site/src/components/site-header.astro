@@ -1,0 +1,26 @@
+---
+// The bar on every page but a tool's: the name as the logo, the sections with search as a magnifying glass, and
+// the light and dark switch. `section` is the href of the section the page belongs to.
+import SearchIcon from "./icons/search.astro";
+import ThemeToggle from "./theme-toggle.astro";
+import Wordmark from "./wordmark.astro";
+import { routes } from "../utils/links";
+
+type Props = { section?: string };
+const { section } = Astro.props;
+const sections = [
+  { label: "Blog", href: routes.all },
+  { label: "Projects", href: routes.projects },
+  { label: "Work", href: routes.work },
+  { label: "Micro", href: routes.microblog },
+];
+---
+
+<header class="site-nav">
+  <a href={routes.home} aria-label="Parth Kabra, home"><Wordmark class="site-logo" /></a>
+  <nav aria-label="Sections">
+    {sections.map((s) => <a href={s.href} aria-current={section === s.href ? "page" : undefined}>{s.label}</a>)}
+    <a class="nav-search" href={routes.search} aria-label="Search" title="Search" aria-current={section === routes.search ? "page" : undefined}><SearchIcon /></a>
+  </nav>
+  <ThemeToggle />
+</header>

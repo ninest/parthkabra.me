@@ -1,26 +1,13 @@
 ---
 // Every item with a page of its own, at the URL the content guide gives it.
-import CategoryList from "../components/category-list.astro";
-import MicroblogSidebar from "../components/microblog/microblog-sidebar.astro";
-import Note from "../components/microblog/note.astro";
+import ArticleScript from "../components/article-script.astro";
+import Contents from "../components/contents.astro";
+import ItemIndex from "../components/item-index.astro";
 import SubscribeFormScript from "../components/subscribe-form-script.astro";
-import ThreadList from "../components/microblog/thread-list.astro";
-import PageTitle from "../components/page-title.astro";
-import PostList from "../components/post-list.astro";
-import SidebarLayout from "../components/sidebar-layout.astro";
-import {
-  allItems,
-  assetUrl,
-  bodyOf,
-  byPath,
-  formatDate,
-  hasPage,
-  ofKind,
-  thread,
-  workByOrder,
-  type Item,
-} from "../lib/content";
+import Site from "../layouts/Site.astro";
+import { allItems, bodyOf, formatDate, hasPage, microThreads, ofKind, thread, threadRoot, workByOrder, type Item } from "../lib/content";
 import { render } from "../lib/markdown";
+import { byYear, categoryTitle, rowOf, threadRow, type Row } from "../lib/rows";
 import { pageTheme } from "../lib/theme";
 import { getCategoryUrl, routes } from "../utils/links";
 
@@ -32,64 +19,59 @@ export function getStaticPaths() {
 
 const { item } = Astro.props as { item: Item };
 const fm = item.frontmatter;
-const home = { label: "Parth Kabra", href: "/" };
 const theme = pageTheme(item);
-const r = await render(item);
-const head = { title: item.title, description: item.description };
-const month = item.date && formatDate(item.date, "month");
-
-// What goes under the title and in the sidebar depends on the kind of page.
+const logo = theme.logo?.src ?? rowOf(item).icon;
 const firstCategory = item.categories[0];
-const categoryTitle = firstCategory ? (byPath(`categories/${firstCategory}`)?.title ?? firstCategory) : "";
 
-const breadcrumbs = {
-  post: [home, { label: categoryTitle, href: firstCategory && getCategoryUrl(firstCategory) }],
-  micro: [home, { label: "Microblog", href: routes.microblog }],
-  project: [home, { label: "Projects", href: routes.projects }],
-  work: [home, { label: "Work", href: routes.work }],
-  collection: [home],
-  page: [home],
-  category: [home, { label: item.title }],
-}[item.kind];
-
-const subtitle = {
-  post: [month, item.description],
-  project: [month, item.description],
-  work: [item.description, fm.location, fm.dateline],
-  page: [item.description],
-  collection: [item.description],
-}[item.kind as string]
-  ?.filter(Boolean)
-  .join(" · ");
-
+// A note's page is its whole thread, each note under its own heading
 const notes = item.kind === "micro" ? thread(item) : [];
+const root = item.kind === "micro" ? threadRoot(item) : item;
+const rendered = await Promise.all((notes.length ? notes : [item]).map(render));
+const r = rendered[0]!;
+const toc = notes.length > 1 ? notes.map((n) => ({ id: n.slug, text: n.title, depth: 0 })) : notes.length ? [] : r.toc;
 
-const sameCategory = ofKind("post")
-  .filter((p) => p !== item && p.categories[0] === firstCategory)
-  .slice(0, 8);
-const otherProjects = ofKind("project").filter((p) => p !== item);
-const otherPages = ofKind("page")
-  .filter((p) => p !== item)
-  .sort((a, b) => a.title.localeCompare(b.title));
+const title = root.title;
+// A job's description is its role, which goes in the line under the title instead
+const tagline = item.kind === "micro" ? (notes.length > 1 ? `A thread of ${notes.length} notes` : undefined) : item.kind === "work" ? undefined : item.description;
+
+// The line under the title: "June 22, 2026 in Blog, AI", a project's month, a job's role, dates and place
+const facts = {
+  post: [formatDate(item.date)],
+  project: [formatDate(item.date, "month")],
+  work: [item.description, fm.dateline, fm.location],
+  micro: [formatDate(root.date)],
+}[item.kind as string]?.filter(Boolean);
+const filed = item.kind === "post" ? item.categories : [];
+
+// What a reader might want next
 const work = workByOrder();
-const at = work.indexOf(item);
-const neighbours = item.kind === "work" ? [{ label: "Next", item: work[at - 1] }, { label: "Previous", item: work[at + 1] }].filter((n) => n.item) : [];
+const section = { post: routes.all, project: routes.projects, work: routes.work, micro: routes.microblog }[item.kind as string];
+const related: { title: string; rows: Row[] } | undefined = {
+  post: { title: `More in ${firstCategory && categoryTitle(firstCategory)}`, rows: ofKind("post").filter((p) => p !== item && p.categories[0] === firstCategory).slice(0, 5).map(rowOf) },
+  project: { title: "More projects", rows: ofKind("project").filter((p) => p !== item).slice(0, 5).map(rowOf) },
+  work: { title: "Before and after", rows: [work[work.indexOf(item) - 1], work[work.indexOf(item) + 1]].filter((w) => w !== undefined).map(rowOf) },
+  micro: { title: "Other threads", rows: microThreads().filter((t) => t[0] !== root && t.length > 1).slice(0, 5).map(threadRow) },
+}[item.kind as string];
 
-const categoryPosts = ofKind("post").filter((p) => p.categories.includes(item.slug));
-const categoryNotes = ofKind("micro").filter((m) => m.categories.includes(item.slug));
+// A category's page lists what is filed under it: its posts, and the threads with a note in it
+const inCategory =
+  item.kind === "category"
+    ? [...ofKind("post").filter((p) => p.categories.includes(item.slug)).map(rowOf), ...microThreads().filter((t) => t.some((n) => n.categories.includes(item.slug))).map(threadRow)].sort((a, b) => b.date.localeCompare(a.date))
+    : [];
 const hasBody = bodyOf(item).trim().length > 0;
 
 // The analytics event for viewing this page, if its kind has one.
 const view = {
-  post: { event: "post_viewed", properties: { post_title: item.title, category: firstCategory, category_title: categoryTitle } },
+  post: { event: "post_viewed", properties: { post_title: item.title, category: firstCategory, category_title: firstCategory && categoryTitle(firstCategory) } },
   project: { event: "project_viewed", properties: { project_title: item.title, project_id: item.slug } },
   work: { event: "work_viewed", properties: { work_title: item.title, work_id: item.slug } },
   micro: { event: "micropost_thread_opened", properties: { post_title: item.title, thread_length: notes.length } },
 }[item.kind as string];
 ---
 
-<SidebarLayout head={head} breadcrumbs={breadcrumbs} navbarColor={theme.navbarColor}>
-  {r.hasSubscribeForm && <SubscribeFormScript />}
+<Site head={{ title: item.title, description: item.description, accent: theme.accent }} section={section}>
+  {rendered.some((n) => n.hasSubscribeForm) && <SubscribeFormScript />}
+  <ArticleScript />
   {
     view && (
       <script is:inline define:vars={{ event: view.event, properties: view.properties }}>
@@ -97,114 +79,81 @@ const view = {
       </script>
     )
   }
-  {
-    item.kind === "micro" ? (
-      <div class="border-y border-border">
-        {notes.map((note, n) => (
-          <Note note={note} current={note === item && notes.length > 1} threadedUp={n > 0} threadedDown={n < notes.length - 1} />
-        ))}
-        {/* A link to a note further down a thread should land on that note, not on the thread's first post */}
-        {notes.indexOf(item) > 0 && (
-          <script is:inline>
-            (() => {
-              const note = document.querySelector("[data-current-note]");
-              const nav = performance.getEntriesByType("navigation")[0]?.type;
-              if (!note || location.hash || nav === "reload" || nav === "back_forward") return;
-              // Styles and images above the note arrive later and move it, so land on it again as the page
-              // finishes loading, until the reader scrolls on their own
-              let readerScrolled = false;
-              for (const e of ["wheel", "touchstart", "keydown", "mousedown"])
-                addEventListener(e, () => (readerScrolled = true), { once: true, passive: true });
-              const land = () => readerScrolled || note.scrollIntoView({ block: "start" });
-              land();
-              addEventListener("DOMContentLoaded", land, { once: true });
-              addEventListener("load", land, { once: true });
-            })();
-          </script>
-        )}
-      </div>
-    ) : (
-      <>
-        <PageTitle title={item.title} theme={theme} icon={fm.icon && assetUrl(item, fm.icon)} />
-        {subtitle && <p class="mt-2 text-muted-foreground">{subtitle}</p>}
 
-        {item.kind === "category" ? (
-          <>
-            {hasBody && <article class="mt-4 typography" set:html={r.html} />}
-            <section class="mt-8">
-              <PostList posts={categoryPosts} />
-            </section>
-            {categoryNotes.length > 0 && (
-              <div class="mt-8">
-                <MicroblogSidebar notes={categoryNotes} title="Microposts" showViewAll={false} />
-              </div>
-            )}
-          </>
-        ) : (
-          <article class="mt-8 typography" set:html={r.html} />
-        )}
-      </>
-    )
-  }
-
-  <Fragment slot="sidebar">
-    {item.kind === "category" && <CategoryList />}
-    {item.kind === "micro" && <ThreadList />}
+  {toc.length > 1 && <Contents toc={toc} />}
+  <main class="col">
+    <header class="page-head">
+      <h1>
+        <span style={theme.title}>{title}</span>
+        {logo && <img class="title-logo" src={logo} alt="" style={theme.logo?.size ? `height: ${theme.logo.size}px` : undefined} />}
+      </h1>
+      {tagline && <p class="tagline">{tagline}</p>}
+      {
+        (facts?.length || filed.length > 0) && (
+          <p class="facts">
+            {facts?.join(", ")}
+            {filed.length > 0 && " in "}
+            {filed.map((c, n) => <>{n > 0 && ", "}<a href={getCategoryUrl(c)}>{categoryTitle(c)}</a></>)}
+          </p>
+        )
+      }
+    </header>
 
     {
-      item.kind === "post" && sameCategory.length > 0 && (
-        <nav class="mt-8 rounded-md overflow-hidden flex flex-col gap-1">
-          {sameCategory.map((post) => (
-            <a href={post.href} target={post.external ? "_blank" : undefined} rel={post.external ? "noopener" : undefined} class="block bg-muted py-1 px-2">
-              <div class="text-muted-foreground">{post.date.slice(0, 7).replace("-", "/")}</div>
-              <div class="mt-1 font-semibold">{post.title}</div>
+      item.kind === "category" ? (
+        <>
+          {hasBody && <article class="typography prose" set:html={r.html} />}
+          <ItemIndex groups={byYear(inCategory)} filters={false} />
+        </>
+      ) : notes.length > 1 ? (
+        <div class="typography prose">
+          {notes.map((note, n) => (
+            <article class="note" id={note.slug} data-current-note={note === item && n > 0 ? "" : undefined}>
+              <p class="note-date">{formatDate(note.date)}</p>
+              <h2>{note.title}</h2>
+              <Fragment set:html={rendered[n]!.html} />
+            </article>
+          ))}
+        </div>
+      ) : (
+        <article class="typography prose" set:html={r.html} />
+      )
+    }
+
+    {/* A link to a note further down a thread should land on that note, not on the thread's first one */}
+    {
+      notes.indexOf(item) > 0 && (
+        <script is:inline>
+          (() => {
+            const note = document.querySelector("[data-current-note]");
+            const nav = performance.getEntriesByType("navigation")[0]?.type;
+            if (!note || location.hash || nav === "reload" || nav === "back_forward") return;
+            // Styles and images above the note arrive later and move it, so land on it again as the page
+            // finishes loading, until the reader scrolls on their own
+            let readerScrolled = false;
+            for (const e of ["wheel", "touchstart", "keydown", "mousedown"])
+              addEventListener(e, () => (readerScrolled = true), { once: true, passive: true });
+            const land = () => readerScrolled || note.scrollIntoView({ block: "start" });
+            land();
+            addEventListener("DOMContentLoaded", land, { once: true });
+            addEventListener("load", land, { once: true });
+          })();
+        </script>
+      )
+    }
+
+    {
+      related && related.rows.length > 0 && (
+        <section class="sec">
+          <div class="sec-head"><h2>{related.title}</h2><a href={section}>All</a></div>
+          {related.rows.map((row) => (
+            <a class="related" href={row.href} target={row.external ? "_blank" : undefined} rel={row.external ? "noopener" : undefined}>
+              <span class="related-title">{row.title}</span>
+              <span class="related-when">{row.when}</span>
             </a>
           ))}
-        </nav>
+        </section>
       )
     }
-
-    {
-      neighbours.length > 0 && (
-        <nav class="mt-8 rounded-md overflow-hidden flex flex-col gap-1">
-          {neighbours.map((n) => (
-            <a href={n.item!.href} class="block bg-muted py-1 px-2">
-              <div>{n.label}</div>
-              <div class="mt-1 font-semibold">{n.item!.title}</div>
-            </a>
-          ))}
-        </nav>
-      )
-    }
-
-    {
-      item.kind === "project" && (
-        <nav class="mt-8">
-          <h2 class="font-bold">Projects</h2>
-          <div class="mt-1 rounded-md overflow-hidden flex flex-col gap-1">
-            {otherProjects.map((project) => (
-              <a href={project.href} class="block bg-muted py-1 px-2">
-                <div class="mt-1">{project.title}</div>
-              </a>
-            ))}
-          </div>
-        </nav>
-      )
-    }
-
-    {
-      item.kind === "page" && otherPages.length > 0 && (
-        <nav class="mt-8">
-          <h2 class="font-bold">Pages</h2>
-          <div class="mt-1 rounded-md overflow-hidden flex flex-col gap-1">
-            {otherPages.map((page) => (
-              <a href={page.href} class="block bg-muted py-1 px-2">
-                <div class="mt-1">{page.title}</div>
-              </a>
-            ))}
-          </div>
-        </nav>
-      )
-    }
-  </Fragment>
-</SidebarLayout>
+  </main>
+</Site>

@@ -48,12 +48,6 @@ export async function search(query: string): Promise<SearchHit[]> {
     });
     miniSearch.addAll(docs);
   }
-  const results = miniSearch.search(query) as SearchHit[];
-  results.sort((a, b) => {
-    if (!a.createdAt && !b.createdAt) return 0;
-    if (!a.createdAt) return 1;
-    if (!b.createdAt) return -1;
-    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  });
-  return results;
+  // Best match first: MiniSearch returns its results by score
+  return miniSearch.search(query) as SearchHit[];
 }

@@ -1,0 +1,34 @@
+---
+// The slim bar over a tool: the name, Tools and the tool's name as a breadcrumb, then the light and dark switch
+// and the time in Boston.
+import ChevronRight from "../icons/chevron-right.astro";
+import ThemeToggle from "../theme-toggle.astro";
+import { routes } from "../../utils/links";
+
+type Props = { title: string };
+const { title } = Astro.props;
+---
+
+<div class="flex items-center justify-between gap-4 px-4 py-2 border-b border-border bg-background">
+  <div class="flex items-center gap-2 whitespace-nowrap min-w-0">
+    <a href={routes.home} class="hover:underline underline-offset-4">Parth Kabra</a>
+    <ChevronRight class="size-3.5 shrink-0 opacity-50" />
+    <a href={routes.tools} class="hover:underline underline-offset-4">Tools</a>
+    <ChevronRight class="size-3.5 shrink-0 opacity-50" />
+    <span class="truncate">{title}</span>
+  </div>
+  <div class="flex items-center gap-1 shrink-0 whitespace-nowrap">
+    <ThemeToggle />
+    <p id="et-time"></p>
+  </div>
+</div>
+
+<script>
+  const $time = document.getElementById("et-time")!;
+  function updateTime() {
+    const time = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
+    $time.textContent = `${time} ET`;
+  }
+  updateTime();
+  setInterval(updateTime, 60000);
+</script>
