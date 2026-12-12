@@ -219,8 +219,10 @@
   mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
 }
 .gallery:first-child { margin-top: 0; }
-.gallery-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 2px var(--edge); scroll-padding-inline: var(--edge); }
+.gallery-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px var(--edge); scroll-padding-inline: var(--edge); }
 .gallery-track::-webkit-scrollbar { display: none; }
+/* room after the last picture, so that it too can be scrolled to the start of the column */
+.gallery-track::after { content: ""; flex: none; width: 100vw; }
 .gallery-track img { height: clamp(200px, 32vw, 340px); width: auto; max-width: none; flex: none; scroll-snap-align: start; border-radius: 12px; box-shadow: 0 0 0 1px var(--border); }
 .gallery-nav {
   position: absolute; top: 50%; translate: 0 -50%; width: 36px; height: 36px; border-radius: 50%; display: none; cursor: pointer;

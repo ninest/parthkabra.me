@@ -1,5 +1,5 @@
 ---
-// What an article's own pieces need: a gallery's arrows scroll it by most of its width.
+// What an article's own pieces need: a gallery's arrows scroll it one picture along.
 ---
 
 <script>
@@ -7,6 +7,11 @@
     const arrow = (e.target as Element).closest(".gallery-nav");
     const track = arrow?.closest("[data-gallery]")?.querySelector(".gallery-track");
     if (!arrow || !track) return;
-    track.scrollBy({ left: (arrow.classList.contains("gallery-next") ? 1 : -1) * track.clientWidth * 0.8, behavior: "smooth" });
+    // the picture now at the start of the column, then the one after or before it
+    const pictures = [...track.querySelectorAll("img")];
+    const start = pictures[0]!.offsetLeft;
+    const at = pictures.findLastIndex((img) => img.offsetLeft - start <= track.scrollLeft + 4);
+    const to = pictures[Math.min(Math.max(at + (arrow.classList.contains("gallery-next") ? 1 : -1), 0), pictures.length - 1)]!;
+    track.scrollTo({ left: to.offsetLeft - start, behavior: "smooth" });
   });
 </script>
