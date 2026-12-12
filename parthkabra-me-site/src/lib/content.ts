@@ -50,6 +50,12 @@ export type Item = {
   links: Record<string, string>;
 };
 
+/** The first picture written anywhere in a page, as a path from the content root. */
+function firstPicture(file: string): string | undefined {
+  const name = /!\[[^\]]*\]\(([^)\s]+\.(?:png|jpe?g|webp|gif|avif))\)/i.exec(readFileSync(join(ROOT, file), "utf8"))?.[1];
+  return name && !/^(https?:)?\//.test(name) ? join(dirname(file), name) : undefined;
+}
+
 /** The URL an entry is published at; a post's comes from its first category. */
 function hrefOf(kind: Kind, path: string, slug: string, fm: Record<string, any>, categories: string[]): string {
   switch (kind) {
@@ -102,7 +108,9 @@ export function allItems(): Item[] {
         updated,
         categories,
         frontmatter: fm,
-        cover: e.cover,
+        // The first picture written, which a gallery that opens the page makes its first; miscfs's own cover
+        // doesn't look inside a gallery
+        cover: firstPicture(e.file) ?? e.cover,
         links: e.links,
       },
     ];
