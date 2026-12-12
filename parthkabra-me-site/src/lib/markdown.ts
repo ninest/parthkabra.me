@@ -122,6 +122,17 @@ export async function render(i: Item): Promise<Rendered> {
         const { props, body } = parseFence(code.text);
         const label = props.label ? `<p class="sidenote-label">${escape(props.label)}</p>` : "";
         code.html = `<aside class="sidenote sidenote-${props.side === "left" ? "left" : "right"} not-typography">${label}${await marked.parse(body)}</aside>`;
+      } else if (lang === "component:quote") {
+        // Someone else's post (a tweet, a toot, a comment), copied here so it outlives its source
+        const { props, body } = parseFence(code.text);
+        const handle = props.handle ? `<span class="quote-handle">${escape(props.handle)}</span>` : "";
+        const who = props.name || handle ? `<figcaption class="quote-who"><span class="quote-name">${escape(props.name ?? "")}</span>${handle}</figcaption>` : "";
+        const when = props.date ? new Date(props.date) : null;
+        if (when && isNaN(+when)) throw new Error(`${i.path}: a quote's date isn't a date: ${props.date}`);
+        const date = when ? `<time datetime="${escape(props.date!)}">${when.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}</time>` : "";
+        const source = props.url ? `<a href="${escape(props.url)}" target="_blank" rel="noopener noreferrer">${escape(new URL(props.url).hostname.replace(/^www\./, ""))}</a>` : "";
+        const foot = date || source ? `<p class="quote-foot">${[date, source].filter(Boolean).join(" · ")}</p>` : "";
+        code.html = `<figure class="quote not-typography">${who}<blockquote${props.url ? ` cite="${escape(props.url)}"` : ""}>${await marked.parse(body)}</blockquote>${foot}</figure>`;
       } else if (lang === "component:gallery") {
         // A strip of pictures to scroll sideways, one `![alt](file)` a line
         const imgs = (await marked.parse(code.text)).replace(/<\/?p>/g, "").replace(/ loading="lazy"/g, "");
