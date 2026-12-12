@@ -239,14 +239,16 @@
 
 /* ` ```component:quote ` blocks: someone else's post, kept here as a card: who, what they wrote (pictures
    and all), then when and where. */
-.quote { margin-block: 1.8em; padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); }
+.quote { overflow: hidden; margin-block: 1.8em; padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); }
 .quote-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-bottom: 8px; line-height: 1.35; }
 .quote-name { font-weight: 650; }
 .quote-handle, .quote-foot { color: var(--muted-foreground); font-size: var(--t-small); }
 .quote blockquote > * + * { margin-top: 0.75em; }
 .quote blockquote a { color: var(--primary); }
 .quote blockquote a:hover, .quote-foot a:hover { text-decoration: underline; }
-.quote blockquote img, .quote blockquote video { width: 100%; border-radius: 8px; box-shadow: 0 0 0 1px var(--border); }
+/* a picture runs the full width of the card, edge to edge */
+.quote blockquote .fig { margin: 16px -18px; }
+.quote blockquote :is(img, video) { display: block; width: 100%; border-radius: 0; box-shadow: none; border-block: 1px solid var(--border); }
 .quote-foot { margin-top: 12px; }
 
 /* ` ```component:aside ` blocks: a side note, a quiet outlined box. In the margin beside where it is written
