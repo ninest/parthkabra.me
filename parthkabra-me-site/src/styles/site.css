@@ -240,6 +240,8 @@
 /* ` ```component:quote ` blocks: someone else's post, kept here as a card: who, what they wrote (pictures
    and all), then when and where. */
 .quote { overflow: hidden; margin-block: 1.8em; padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); }
+/* narrower than the column and centred, so it reads as something brought in from elsewhere */
+@media (min-width: 640px) { .quote { width: 80%; margin-inline: auto; } }
 .quote-who { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; margin-bottom: 10px; line-height: 1.3; }
 .quote .quote-avatar { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; background: var(--muted); object-fit: cover; box-shadow: none; }
 .quote-name { align-self: end; }
