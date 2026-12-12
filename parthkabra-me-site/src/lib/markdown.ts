@@ -134,7 +134,10 @@ export async function render(i: Item): Promise<Rendered> {
         const date = when ? `<time datetime="${escape(props.date!)}">${when.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}</time>` : "";
         const source = props.url ? `<a href="${escape(props.url)}" target="_blank" rel="noopener noreferrer">${escape(new URL(props.url).hostname.replace(/^www\./, ""))}</a>` : "";
         const foot = date || source ? `<p class="quote-foot">${[date, source].filter(Boolean).join(", ")}</p>` : "";
-        code.html = `<figure class="quote not-typography">${who}<blockquote${props.url ? ` cite="${escape(props.url)}"` : ""}>${await marked.parse(body)}</blockquote>${foot}</figure>`;
+        // How it did, as counts written by hand (`likes: 42`); each is optional, and shown as written
+        const counts = (["likes", "comments", "reposts", "impressions"] as const).filter((k) => props[k]).map((k) => `<span><b>${escape(props[k]!)}</b> ${props[k] === "1" ? k.slice(0, -1) : k}</span>`);
+        const stats = counts.length ? `<p class="quote-stats">${counts.join("")}</p>` : "";
+        code.html = `<figure class="quote not-typography">${who}<blockquote${props.url ? ` cite="${escape(props.url)}"` : ""}>${await marked.parse(body)}</blockquote>${stats}${foot}</figure>`;
       } else if (lang === "component:gallery") {
         // A strip of pictures to scroll sideways, one `![alt](file)` a line
         const imgs = (await marked.parse(code.text)).replace(/<\/?p>/g, "").replace(/ loading="lazy"/g, "");

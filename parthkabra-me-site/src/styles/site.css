@@ -251,11 +251,16 @@
 .quote-name { font-weight: 650; }
 .quote-handle, .quote-foot { color: var(--muted-foreground); font-size: var(--t-small); }
 .quote blockquote > * + * { margin-top: 0.75em; }
+.quote blockquote :is(ul, ol) { padding-left: 1.2em; list-style: disc; }
+.quote blockquote ol { list-style: decimal; }
 .quote blockquote a { color: var(--primary); }
 .quote blockquote a:hover, .quote-foot a:hover { text-decoration: underline; }
 /* a picture runs the full width of the card, edge to edge */
 .quote blockquote .fig { margin: 16px -18px; }
 .quote blockquote :is(img, video) { display: block; width: 100%; border-radius: 0; box-shadow: none; border-block: 1px solid var(--border); }
+/* its counts (likes, comments), a quiet line under the post */
+.quote-stats { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: var(--t-small); }
+.quote-stats b { color: var(--foreground); font-weight: 600; }
 .quote-foot { margin-top: 12px; }
 .quote-foot a { font-size: inherit; color: var(--primary); }
 
