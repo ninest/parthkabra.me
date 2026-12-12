@@ -133,7 +133,7 @@ export async function render(i: Item): Promise<Rendered> {
         if (when && isNaN(+when)) throw new Error(`${i.path}: a quote's date isn't a date: ${props.date}`);
         const date = when ? `<time datetime="${escape(props.date!)}">${when.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}</time>` : "";
         const source = props.url ? `<a href="${escape(props.url)}" target="_blank" rel="noopener noreferrer">${escape(new URL(props.url).hostname.replace(/^www\./, ""))}</a>` : "";
-        const foot = date || source ? `<p class="quote-foot">${[date, source].filter(Boolean).join(" · ")}</p>` : "";
+        const foot = date || source ? `<p class="quote-foot">${[date, source].filter(Boolean).join(", ")}</p>` : "";
         code.html = `<figure class="quote not-typography">${who}<blockquote${props.url ? ` cite="${escape(props.url)}"` : ""}>${await marked.parse(body)}</blockquote>${foot}</figure>`;
       } else if (lang === "component:gallery") {
         // A strip of pictures to scroll sideways, one `![alt](file)` a line

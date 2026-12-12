@@ -254,6 +254,7 @@
 .quote blockquote .fig { margin: 16px -18px; }
 .quote blockquote :is(img, video) { display: block; width: 100%; border-radius: 0; box-shadow: none; border-block: 1px solid var(--border); }
 .quote-foot { margin-top: 12px; }
+.quote-foot a { font-size: inherit; color: var(--primary); }
 
 /* ` ```component:aside ` blocks: a side note, a quiet outlined box. In the margin beside where it is written
    when there is one, in the text when there isn't. */
