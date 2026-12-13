@@ -166,7 +166,16 @@
 .search[data-state="none"] .search-none { display: block; }
 
 /* ---- A page: its title, then what it is and when ---- */
-.page-head { margin-bottom: 32px; }
+.page-head { position: relative; margin-bottom: 32px; }
+/* A thread's size, at the head's top right */
+.note-count { float: right; display: inline-flex; align-items: center; gap: 5px; margin: 0.55em 0 0 16px; padding: 3px 10px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); font-size: var(--t-small); font-weight: 550; font-variant-numeric: tabular-nums; }
+.note-count-icon { width: 15px; height: 15px; }
+/* The note a micro post answers, in another thread */
+.reply-to { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; color: var(--muted-foreground); font-size: var(--t-small); text-decoration: none; }
+.reply-to .reply-icon { width: 14px; height: 14px; flex: none; }
+.reply-to .reply-title { color: var(--foreground); font-weight: 550; }
+.reply-to:hover .reply-title { color: var(--primary); }
+.page-head .reply-to { display: flex; width: fit-content; }
 .page-head h1 { font-size: var(--t-title); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
 .title-logo { display: inline-block; height: 0.8em; width: auto; margin-left: 12px; vertical-align: -0.04em; }
 .tagline { margin-top: 6px; color: var(--muted-foreground); }
@@ -196,6 +205,8 @@
 .prose .note { padding-block: 28px; border-top: 1px solid var(--border); scroll-margin-top: 96px; }
 .prose .note:first-child { border-top: 0; padding-top: 0; }
 .prose .note h2 { margin-top: 0.1em; }
+.prose .note .reply-to { color: var(--muted-foreground); font-weight: 400; }
+.prose .note .reply-to:hover { text-decoration: none; }
 .prose .note-date { color: var(--muted-foreground); font-size: var(--t-small); }
 
 /* ` ```component:buttons ` blocks: links as pills; the one marked `primary:` is filled with the accent */

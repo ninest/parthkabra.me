@@ -3,9 +3,11 @@
 import ArticleScript from "../components/article-script.astro";
 import Contents from "../components/contents.astro";
 import ItemIndex from "../components/item-index.astro";
+import NotesIcon from "../components/icons/notes.astro";
+import ReplyIcon from "../components/icons/reply.astro";
 import SubscribeFormScript from "../components/subscribe-form-script.astro";
 import Site from "../layouts/Site.astro";
-import { allItems, bodyOf, formatDate, hasPage, microThreads, ofKind, thread, threadRoot, workByOrder, type Item } from "../lib/content";
+import { allItems, bodyOf, formatDate, hasPage, microThreads, ofKind, replyElsewhere, thread, threadRoot, workByOrder, type Item } from "../lib/content";
 import { render } from "../lib/markdown";
 import { byYear, categoryTitle, rowOf, threadRow, type Row } from "../lib/rows";
 import { pageTheme } from "../lib/theme";
@@ -32,7 +34,11 @@ const toc = notes.length > 1 ? notes.map((n) => ({ id: n.slug, text: n.title, de
 
 const title = root.title;
 // A job's description is its role, which goes in the line under the title instead
-const tagline = item.kind === "micro" ? (notes.length > 1 ? `A thread of ${notes.length} notes` : undefined) : item.kind === "work" ? undefined : item.description;
+const tagline = item.kind === "micro" || item.kind === "work" ? undefined : item.description;
+// A thread says how many notes it holds, as a count by the title
+const count = notes.length > 1 ? notes.length : 0;
+// A note that answers one in another thread links to it, so the reader can open what it follows on from
+const repliesTo = (n: Item) => (n.kind === "micro" ? replyElsewhere(n) : undefined);
 
 // The line under the title: "June 22, 2026 in Blog, AI", a project's month, a job's role, dates and place
 const facts = {
@@ -83,6 +89,22 @@ const view = {
   {toc.length > 1 && <Contents toc={toc} />}
   <main class="col">
     <header class="page-head">
+      {
+        repliesTo(root) && (
+          <a class="reply-to" href={repliesTo(root)!.href}>
+            <ReplyIcon class="reply-icon" />
+            <span>Reply to <span class="reply-title">{repliesTo(root)!.title}</span></span>
+          </a>
+        )
+      }
+      {
+        count > 0 && (
+          <span class="note-count" title={`A thread of ${count} notes`} aria-label={`${count} notes`}>
+            <NotesIcon class="note-count-icon" />
+            {count}
+          </span>
+        )
+      }
       <h1>
         <span style={theme.title}>{title}</span>
         {logo && <img class="title-logo" src={logo} alt="" style={theme.logo?.size ? `height: ${theme.logo.size}px` : undefined} />}
@@ -109,8 +131,21 @@ const view = {
         <div class="typography prose">
           {notes.map((note, n) => (
             <article class="note" id={note.slug} data-current-note={note === item && n > 0 ? "" : undefined}>
-              <p class="note-date">{formatDate(note.date)}</p>
-              <h2>{note.title}</h2>
+              {/* The first note's title and date are the page's, already in the header */}
+              {
+                n > 0 && (
+                  <>
+                    {repliesTo(note) && (
+                      <a class="reply-to" href={repliesTo(note)!.href}>
+                        <ReplyIcon class="reply-icon" />
+                        <span>Reply to <span class="reply-title">{repliesTo(note)!.title}</span></span>
+                      </a>
+                    )}
+                    <p class="note-date">{formatDate(note.date)}</p>
+                    <h2>{note.title}</h2>
+                  </>
+                )
+              }
               <Fragment set:html={rendered[n]!.html} />
             </article>
           ))}
