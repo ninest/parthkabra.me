@@ -174,6 +174,13 @@ export function contextLine(i: Item): string | undefined {
   return repliesTo && `Reply to: ${repliesTo.title}`;
 }
 
+/** The notes in other threads that reply to a note in `notes` (one thread), oldest first. */
+export function repliesTo(notes: Item[]): Item[] {
+  return ofKind("micro")
+    .filter((m) => notes.includes(replyElsewhere(m)!))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /** Every note in `i`'s thread, oldest first. Only the root when `i` isn't threaded. */
 export function thread(i: Item): Item[] {
   const root = threadRoot(i);

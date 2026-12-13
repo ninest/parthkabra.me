@@ -7,7 +7,7 @@ import NotesIcon from "../components/icons/notes.astro";
 import ReplyIcon from "../components/icons/reply.astro";
 import SubscribeFormScript from "../components/subscribe-form-script.astro";
 import Site from "../layouts/Site.astro";
-import { allItems, bodyOf, formatDate, hasPage, microThreads, ofKind, replyElsewhere, thread, threadRoot, workByOrder, type Item } from "../lib/content";
+import { allItems, bodyOf, formatDate, hasPage, microThreads, ofKind, replyElsewhere, repliesTo as repliesToThread, thread, threadRoot, workByOrder, type Item } from "../lib/content";
 import { render } from "../lib/markdown";
 import { byYear, categoryTitle, rowOf, threadRow, type Row } from "../lib/rows";
 import { pageTheme } from "../lib/theme";
@@ -52,11 +52,14 @@ const filed = item.kind === "post" ? item.categories : [];
 // What a reader might want next
 const work = workByOrder();
 const section = { post: routes.all, project: routes.projects, work: routes.work, micro: routes.microblog }[item.kind as string];
+// A thread's replies come first: the notes elsewhere that answer one of its notes, each opening on that reply
+const replies = item.kind === "micro" ? repliesToThread(notes) : [];
+const replyRows = replies.map(rowOf);
 const related: { title: string; rows: Row[] } | undefined = {
   post: { title: `More in ${firstCategory && categoryTitle(firstCategory)}`, rows: ofKind("post").filter((p) => p !== item && p.categories[0] === firstCategory).slice(0, 5).map(rowOf) },
   project: { title: "More projects", rows: ofKind("project").filter((p) => p !== item).slice(0, 5).map(rowOf) },
   work: { title: "Before and after", rows: [work[work.indexOf(item) - 1], work[work.indexOf(item) + 1]].filter((w) => w !== undefined).map(rowOf) },
-  micro: { title: "Other threads", rows: microThreads().filter((t) => t[0] !== root && t.length > 1).slice(0, 5).map(threadRow) },
+  micro: { title: "Other threads", rows: microThreads().filter((t) => t[0] !== root && t.length > 1 && !t.some((n) => replies.includes(n))).slice(0, 5).map(threadRow) },
 }[item.kind as string];
 
 // A category's page lists what is filed under it: its posts, and the threads with a note in it
@@ -174,6 +177,20 @@ const view = {
             addEventListener("load", land, { once: true });
           })();
         </script>
+      )
+    }
+
+    {
+      replyRows.length > 0 && (
+        <section class="sec">
+          <div class="sec-head"><h2>{replyRows.length === 1 ? "A reply" : "Replies"}</h2></div>
+          {replyRows.map((row) => (
+            <a class="related" href={row.href}>
+              <span class="related-title">{row.title}</span>
+              <span class="related-when">{row.when}</span>
+            </a>
+          ))}
+        </section>
       )
     }
 
