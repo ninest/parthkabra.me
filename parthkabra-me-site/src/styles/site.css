@@ -191,6 +191,13 @@
 .facts { margin-top: 6px; color: var(--muted-foreground); font-size: var(--t-small); }
 .facts a:hover { color: var(--primary); }
 
+/* The end of a post: a quiet line asking for a subscription */
+.subscribe-end { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); }
+.subscribe-end > p:first-child { margin-bottom: 10px; color: var(--muted-foreground); }
+.subscribe-end-row { display: flex; gap: 8px; max-width: 420px; }
+.subscribe-end-status { margin-top: 8px; color: var(--muted-foreground); font-size: var(--t-small); }
+.subscribe-end-status:empty { display: none; }
+
 /* What to read next, under a page */
 .related { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
 .related-title { font-weight: 550; }

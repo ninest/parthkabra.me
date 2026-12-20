@@ -46,7 +46,7 @@ function parseFence(text: string): { props: Record<string, string>; body: string
 }
 
 // The script that submits it is components/subscribe-form-script.astro.
-const SUBSCRIBE_FORM = `<form id="subscribe-form" class="not-typography mt-6 flex max-w-md flex-col gap-5">
+const SUBSCRIBE_FORM = `<form data-subscribe-form data-placement="subscribe_page" class="not-typography mt-6 flex max-w-md flex-col gap-5">
   <label class="flex flex-col gap-1">
     <span class="text-sm">Email</span>
     <input type="email" name="email" required maxlength="254" placeholder="you@example.com" class="${inputClasses("px-2 py-1 rounded")}">
@@ -57,7 +57,7 @@ const SUBSCRIBE_FORM = `<form id="subscribe-form" class="not-typography mt-6 fle
   </label>
   <div class="flex items-center gap-3">
     <button type="submit" class="${buttonClasses("primary")}">Subscribe</button>
-    <span id="subscribe-status" class="text-sm text-muted-foreground" aria-live="polite"></span>
+    <span data-subscribe-status class="text-sm text-muted-foreground" aria-live="polite"></span>
   </div>
 </form>`;
 

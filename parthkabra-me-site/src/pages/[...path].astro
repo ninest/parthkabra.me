@@ -5,6 +5,7 @@ import Contents from "../components/contents.astro";
 import ItemIndex from "../components/item-index.astro";
 import NotesIcon from "../components/icons/notes.astro";
 import ReplyIcon from "../components/icons/reply.astro";
+import SubscribeEnd from "../components/subscribe-end.astro";
 import SubscribeFormScript from "../components/subscribe-form-script.astro";
 import Site from "../layouts/Site.astro";
 import { allItems, bodyOf, formatDate, hasPage, microThreads, ofKind, replyElsewhere, repliesTo as repliesToThread, thread, threadRoot, workByOrder, type Item } from "../lib/content";
@@ -79,7 +80,7 @@ const view = {
 ---
 
 <Site head={{ title: item.title, description: item.description, accent: theme.accent }} section={section}>
-  {rendered.some((n) => n.hasSubscribeForm) && <SubscribeFormScript />}
+  {(item.kind === "post" || rendered.some((n) => n.hasSubscribeForm)) && <SubscribeFormScript />}
   <ArticleScript />
   {
     view && (
@@ -179,6 +180,9 @@ const view = {
         </script>
       )
     }
+
+    {/* A post ends by asking for a subscription */}
+    {item.kind === "post" && <SubscribeEnd />}
 
     {
       replyRows.length > 0 && (

@@ -1,0 +1,15 @@
+---
+// The end of a post: one quiet line asking for a subscription, the email box beside it.
+// components/subscribe-form-script.astro sends it.
+import Button from "./button.astro";
+import Input from "./input.astro";
+---
+
+<form class="subscribe-end" data-subscribe-form data-placement="post_end">
+  <p>Liked this? Get new posts by email. Not very often and no spam!</p>
+  <div class="subscribe-end-row">
+    <Input type="email" name="email" required maxlength="254" placeholder="you@example.com" aria-label="Email" class="min-w-0 flex-1 rounded px-2 py-1" />
+    <Button type="submit" variant="primary">Subscribe</Button>
+  </div>
+  <p class="subscribe-end-status" data-subscribe-status aria-live="polite"></p>
+</form>
