@@ -53,7 +53,7 @@ const SUBSCRIBE_FORM = `<form id="subscribe-form" class="not-typography mt-6 fle
   </label>
   <label class="flex flex-col gap-1">
     <span class="text-sm">Why are you subscribing? What interested you? <span class="text-muted-foreground">(optional)</span></span>
-    <textarea name="reason" rows="3" maxlength="2000" class="${inputClasses("px-2 py-1 rounded")}"></textarea>
+    <textarea name="reason" rows="3" maxlength="200" class="${inputClasses("px-2 py-1 rounded")}"></textarea>
   </label>
   <div class="flex items-center gap-3">
     <button type="submit" class="${buttonClasses("primary")}">Subscribe</button>

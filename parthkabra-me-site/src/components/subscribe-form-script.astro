@@ -1,6 +1,6 @@
 ---
-// Sends the subscribe form (drawn by lib/markdown.ts) to the Flock Form `subscribe`, whose fields are
-// `email` (email, required) and `reason` (long text, optional). It posts straight to Flock's API rather
+// Sends the subscribe form (drawn by lib/markdown.ts) to the Flock Form `subscribers`, whose fields are
+// `email` (email, required) and `reason` (text, optional, at most 200 characters). It posts straight to Flock's API rather
 // than through flock.js, so it works for people who opted out of analytics, whose pages never load it.
 ---
 
@@ -26,7 +26,7 @@
     $submit.disabled = true;
     try {
       // A text/plain body (fetch's default for a string) needs no CORS preflight; Flock reads it as JSON.
-      const res = await fetch(`${flockOrigin}/api/forms/${flockKey}/subscribe/submissions`, {
+      const res = await fetch(`${flockOrigin}/api/forms/${flockKey}/subscribers/submissions`, {
         method: "POST",
         body: JSON.stringify({ values: { email, ...(reason && { reason }) }, pageUrl: location.href, _website: "" }),
       });
