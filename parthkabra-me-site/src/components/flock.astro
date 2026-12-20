@@ -2,13 +2,14 @@
 // Flock analytics (https://github.com/ninest/flock), in production builds only, in cookieless mode:
 // the script stores nothing in the browser. Like PostHog, it stays off for people who opted out at
 // /opt-out-analytics, which is why the tag is added by script instead of written into the page.
-// The project key is a public, client-side one.
-const src = "https://emotionalsupport.misc.page/flock.js";
-const key = "pk_production_ZL2bDhs2q5XhoOYPE6guNm6Y";
+// The key lives in lib/flock.ts.
+import { flockKey as key, flockOrigin } from "../lib/flock";
+
+const src = `${flockOrigin}/flock.js`;
 ---
 
 {
-  import.meta.env.PROD && (
+  key && (
     <script is:inline define:vars={{ src, key }}>
       var optedOut = false;
       try {

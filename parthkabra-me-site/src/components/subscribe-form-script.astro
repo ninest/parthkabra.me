@@ -1,8 +1,12 @@
 ---
-// Sends the subscribe form (drawn by lib/markdown.ts) to worker/index.ts.
+// Sends the subscribe form (drawn by lib/markdown.ts) to the Flock Form `subscribe`, whose fields are
+// `email` (email, required) and `reason` (long text, optional). It posts straight to Flock's API rather
+// than through flock.js, so it works for people who opted out of analytics, whose pages never load it.
 ---
 
 <script>
+  import { flockKey, flockOrigin } from "../lib/flock";
+
   const $form = document.getElementById("subscribe-form") as HTMLFormElement | null;
   const $status = document.getElementById("subscribe-status");
   const $submit = $form?.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -10,21 +14,37 @@
   $form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!$status || !$submit) return;
+    if (!flockKey) {
+      $status.textContent = "Subscribing only works on parthkabra.me";
+      return;
+    }
 
+    const data = new FormData($form);
+    const email = String(data.get("email") ?? "").trim();
+    const reason = String(data.get("reason") ?? "").trim();
     $status.textContent = "Submitting…";
     $submit.disabled = true;
     try {
-      const res = await fetch("/api/subscribe", { method: "POST", body: new FormData($form) });
-      const data = await res.json();
+      // A text/plain body (fetch's default for a string) needs no CORS preflight; Flock reads it as JSON.
+      const res = await fetch(`${flockOrigin}/api/forms/${flockKey}/subscribe/submissions`, {
+        method: "POST",
+        body: JSON.stringify({ values: { email, ...(reason && { reason }) }, pageUrl: location.href, _website: "" }),
+      });
       if (!res.ok) {
-        $status.textContent = data.error || "Something went wrong";
+        const error = await res.json().catch(() => ({}));
+        $status.textContent =
+          error.code === "wrong_type" && error.field === "email"
+            ? "Please enter a valid email"
+            : error._tag === "TooManySubmissions"
+              ? "Too many tries. Please wait a minute."
+              : "Something went wrong. Please try again.";
         return;
       }
-      $status.textContent = data.alreadySubscribed ? "You're already subscribed — thanks!" : "Thanks for subscribing!";
-      window.track("subscribe_submitted", { page: location.pathname, already_subscribed: Boolean(data.alreadySubscribed) });
+      $status.textContent = "Thanks for subscribing!";
+      window.track("subscribe_submitted", { page: location.pathname });
       $form.reset();
     } catch {
-      $status.textContent = "Something went wrong";
+      $status.textContent = "Something went wrong. Please try again.";
     } finally {
       $submit.disabled = false;
     }
