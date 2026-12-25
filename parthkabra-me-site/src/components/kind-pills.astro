@@ -1,8 +1,8 @@
 ---
 // The pills over a list of rows: Everything, then one a kind. Pressing one shows only that kind of row in the
 // list around it (the element with data-index; the hiding itself is CSS, on its data-show).
-type Props = { show?: string; counts?: Record<string, number> };
-const { show = "all", counts } = Astro.props;
+type Props = { counts?: Record<string, number> };
+const { counts } = Astro.props;
 const KINDS = [
   { key: "post", label: "Posts" },
   { key: "project", label: "Projects" },
@@ -12,10 +12,10 @@ const KINDS = [
 ---
 
 <div class="filters">
-  <button type="button" data-filter="all" class:list={[show === "all" && "on"]}>Everything</button>
+  <button type="button" data-filter="all" class="on">Everything</button>
   {
     KINDS.map((k) => (
-      <button type="button" data-filter={k.key} class:list={[show === k.key && "on"]}>
+      <button type="button" data-filter={k.key}>
         {k.label} <span class="soft" data-count={k.key}>{counts?.[k.key]}</span>
       </button>
     ))

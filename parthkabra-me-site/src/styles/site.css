@@ -85,7 +85,7 @@
 .card-when { margin-top: auto; padding-top: 12px; font-size: var(--t-small); opacity: 0.7; }
 .card:has(.card-when) { min-height: 132px; }
 
-/* ---- Lists of rows: by year, with pills that show one kind ---- */
+/* ---- Lists of rows: by year; the home page's has pills that show one kind ---- */
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .index .filters { margin-bottom: 18px; position: sticky; top: 0; z-index: 4; padding-block: 10px; background: var(--background); }
 .filters button { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--muted); font-size: var(--t-small); font-weight: 500; cursor: pointer; }
@@ -94,6 +94,8 @@
 
 .year { display: grid; grid-template-columns: 72px minmax(0, 1fr); margin-bottom: 28px; }
 .year > h2 { position: sticky; top: 60px; align-self: start; padding-top: 8px; font-size: var(--t-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* with no pills stuck above it, a year sticks to the top */
+.index:not(:has(.filters)) .year > h2 { top: 8px; }
 .row { display: flex; align-items: baseline; gap: 12px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
 .row-text { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1; }
 .row-title { font-weight: 550; }

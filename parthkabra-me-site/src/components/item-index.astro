@@ -1,18 +1,19 @@
 ---
-// A list of rows by year, with pills that show one kind at a time. The home page's index of everything and the
-// Blog, Projects, Work and Micro pages are all this list, opened on a different pill. How a row is set
-// tells its kind: a project sits on a tint of its card's colour, and a note among other kinds is small and grey.
+// A list of rows by year. The home page's index of everything has pills that show one kind at a time; the Blog,
+// Projects, Work and Micro pages are this list with one kind in it (`show`) and no pills, and a category's page
+// mixes kinds without them. How a row is set tells its kind: a project sits on a tint of its card's colour, and a
+// note among other kinds is small and grey.
 import KindPills from "./kind-pills.astro";
 import type { Group } from "../lib/rows";
 
 type Props = { groups: Group[]; show?: "all" | "post" | "project" | "work" | "micro"; filters?: boolean; class?: string };
-const { groups, show = "all", filters = true, class: className } = Astro.props;
+const { groups, show = "all", filters = show === "all", class: className } = Astro.props;
 const rows = groups.flatMap((g) => g.rows);
 const counts = Object.fromEntries(["post", "project", "work", "micro"].map((k) => [k, rows.filter((r) => r.kind === k).length]));
 ---
 
 <section class:list={["index", className]} data-index data-show={show}>
-  {filters && <KindPills show={show} counts={counts} />}
+  {filters && <KindPills counts={counts} />}
   {
     groups.map((g) => (
       <div class="year">
