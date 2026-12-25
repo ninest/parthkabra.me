@@ -20,7 +20,6 @@ import { routes } from "../utils/links";
       {
         searchRows().map((r) => (
           <a class="row result" data-kind={r.kind} data-url={r.href} data-title={r.title} href={r.href} target={r.external ? "_blank" : undefined} rel={r.external ? "noopener" : undefined} hidden>
-            <span class={`dot k-${r.kind}`} />
             <span class="result-text">
               <span class="row-title">
                 {r.title}

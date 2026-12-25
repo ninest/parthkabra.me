@@ -2,15 +2,6 @@
    the bar, the centred column, the home page's boxes and cards, the lists of rows, search, an article's body
    and its pieces (buttons, a gallery, side notes, symbols), and a page's contents. */
 
-:root {
-  /* the colour of each kind of thing, as the square before a row */
-  --k-post: var(--primary);
-  --k-project: #f08c2e;
-  --k-work: #17a37c;
-  --k-micro: #a3a3a3;
-  --k-tool: #a855f7;
-}
-
 /* One typeface, four sizes: title, heading, text, small */
 .site {
   --col: 700px;
@@ -27,15 +18,6 @@
 }
 .site :is(h1, h2, h3, h4) { text-wrap: balance; }
 .site .soft { color: var(--muted-foreground); font-weight: 400; }
-
-/* A kind's square */
-.dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; flex: none; }
-.k-post { background: var(--k-post); }
-.k-project { background: var(--k-project); }
-.k-work { background: var(--k-work); }
-.k-micro { background: var(--k-micro); }
-.k-tool { background: var(--k-tool); }
-.k-category { background: var(--foreground); }
 
 .icon-btn { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
 .icon-btn:hover { background: var(--muted); }
@@ -106,13 +88,13 @@
 /* ---- Lists of rows: by year, with pills that show one kind ---- */
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .index .filters { margin-bottom: 18px; position: sticky; top: 0; z-index: 4; padding-block: 10px; background: var(--background); }
-.filters button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--muted); font-size: var(--t-small); font-weight: 500; cursor: pointer; }
+.filters button { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--muted); font-size: var(--t-small); font-weight: 500; cursor: pointer; }
 .filters button.on { background: var(--foreground); color: var(--background); }
 .filters button.on .soft { color: inherit; opacity: 0.7; }
 
 .year { display: grid; grid-template-columns: 72px minmax(0, 1fr); margin-bottom: 28px; }
 .year > h2 { position: sticky; top: 60px; align-self: start; padding-top: 8px; font-size: var(--t-text); font-weight: 700; font-variant-numeric: tabular-nums; }
-.row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
+.row { display: flex; align-items: baseline; gap: 12px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
 .row-text { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1; }
 .row-title { font-weight: 550; }
 .row:hover .row-title { color: var(--primary); }
@@ -120,28 +102,46 @@
 .row-when { width: 34px; text-align: right; color: var(--muted-foreground); font-size: var(--t-small); }
 .inline-logo { display: inline-block; width: 15px; height: 15px; margin-left: 7px; vertical-align: -2px; object-fit: contain; }
 /* a project's picture, which grows on hover */
-.thumb { width: 44px; height: 30px; object-fit: cover; object-position: top left; border-radius: 5px; box-shadow: 0 0 0 1px var(--border); transition: scale 0.15s; transform-origin: right center; }
+.thumb { align-self: center; width: 44px; height: 30px; object-fit: cover; object-position: top left; border-radius: 5px; box-shadow: 0 0 0 1px var(--border); transition: scale 0.15s; transform-origin: right center; }
 .row:hover .thumb { scale: 5.5; position: relative; z-index: 3; border-radius: 2px; box-shadow: 0 0 0 0.2px var(--border), 0 2px 6px rgb(0 0 0 / 0.18); }
-/* a note: its opening words under its title, and how many notes its thread has */
-.row-note { align-items: flex-start; }
-.row-note .dot { margin-top: 10px; }
-.row-note .row-text { flex-direction: column; gap: 1px; }
-.row-note .row-desc { flex: none; max-width: 100%; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.45; }
-.count { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); white-space: nowrap; }
-.row-note .count, .row-note .row-when { margin-top: 3px; }
+/* how many notes a thread has */
+.count { color: var(--muted-foreground); font-size: var(--t-small); white-space: nowrap; }
+/* a project: its description on a line of its own */
+.year [data-kind="project"] .row-text { flex-direction: column; gap: 1px; }
+.year [data-kind="project"] .row-desc { flex: none; max-width: 100%; white-space: normal; line-height: 1.45; }
+
+/* While kinds are mixed, a note is small and grey, and neighbouring notes run together with no line between them */
+[data-show="all"] .year [data-kind="micro"] { min-height: 0; padding: 4px 0; }
+[data-show="all"] .year [data-kind="micro"] .row-title { font-size: 15px; font-weight: 400; }
+[data-show="all"] .year [data-kind="micro"]:not(:hover) .row-title { color: var(--muted-foreground); }
+[data-show="all"] .year [data-kind="micro"]:has(+ [data-kind="micro"]) { border-bottom-color: transparent; }
+[data-show="all"] .year [data-kind="micro"]:first-child,
+[data-show="all"] .year :not([data-kind="micro"]) + [data-kind="micro"] { padding-top: 9px; }
+[data-show="all"] .year [data-kind="micro"]:not(:has(+ [data-kind="micro"])) { padding-bottom: 9px; }
+
+/* ...and a project sits on a tint of its card's colour, which reaches past the column so that its words still line
+   up with the rest */
+[data-show="all"] .year [data-kind="project"] { margin: 6px -14px; padding: 10px 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ground) 24%, var(--background)); }
+[data-show="all"] .year [data-kind="project"]:hover { box-shadow: inset 0 0 0 2px var(--foreground); }
+[data-show="all"] .year [data-kind="project"] :is(.row-desc, .row-when) { color: color-mix(in srgb, var(--foreground) 68%, transparent); }
+[data-show="all"] .year .row:has(+ [data-kind="project"]) { border-bottom-color: transparent; }
+@media (min-width: 641px) {
+  /* a year that opens on a project: its title sits on the year's line */
+  [data-show="all"] .year [data-kind="project"]:first-child { margin-top: -2px; }
+}
+
 @media (max-width: 640px) {
   .year { grid-template-columns: 1fr; }
   .year > h2 { position: static; }
-  /* a row on a phone: the square, the count, the picture and the month all sit on the title's first line, and
-     the words under the title take the whole width */
-  .year .row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto auto; align-items: baseline; gap: 0; line-height: 1.35; }
+  /* a row on a phone: the count, the picture and the month all sit on the title's first line, and the words under
+     the title take the whole width */
+  .year .row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 0; line-height: 1.35; }
   .year .row-text { display: contents; }
-  .year .dot { grid-area: 1 / 1; align-self: start; margin-top: calc((1lh - 8px) / 2); }
-  .year .row-title { grid-area: 1 / 2; }
-  .year .row-desc { grid-area: 2 / 2 / auto / -1; white-space: normal; }
+  .year .row-title { grid-area: 1 / 1; }
+  .year .row-desc { grid-area: 2 / 1 / auto / -1; white-space: normal; }
   .year .count, .year .thumb, .year .row-when { grid-row: 1; margin: 0 0 0 10px; }
-  .year .thumb { grid-row: 1 / 3; align-self: center; }
-  .year .row:has(.thumb) .row-desc { grid-column: 2 / 4; }
+  .year .thumb { grid-row: 1 / 3; }
+  .year .row:has(.thumb) .row-desc { grid-column: 1 / 2; }
 }
 
 /* A pill shows only its kind, and only the years that have one */
@@ -154,7 +154,7 @@
 [data-show="work"] .year:not(:has([data-kind="work"])),
 [data-show="micro"] .year:not(:has([data-kind="micro"])) { display: none; }
 
-/* ---- Search: a box, the pills, and results of a title, a description and a line of date and categories ---- */
+/* ---- Search: a box, the pills, and results of a title, a description and a line of kind, date and categories ---- */
 .search-box { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 12px; background: var(--muted); color: var(--muted-foreground); }
 .search-box:focus-within { box-shadow: 0 0 0 2px var(--primary); }
 .search-box svg { width: 18px; height: 18px; flex: none; }
@@ -164,11 +164,10 @@
 .search[data-state="idle"] .filters { visibility: hidden; }
 .result { align-items: flex-start; padding: 12px 0; }
 .result[hidden] { display: none; }
-.result .dot { margin-top: 9px; }
 .result-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .result-desc { color: var(--muted-foreground); font-size: var(--t-small); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .result-meta { color: var(--muted-foreground); font-size: var(--t-small); opacity: 0.8; }
-.result .thumb { width: 64px; height: 44px; margin-top: 4px; }
+.result .thumb { align-self: flex-start; width: 64px; height: 44px; margin-top: 4px; }
 .result:hover .thumb { scale: 1; }
 .search-none { display: none; padding: 20px 0; color: var(--muted-foreground); }
 .search[data-state="none"] .search-none { display: block; }

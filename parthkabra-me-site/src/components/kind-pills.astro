@@ -16,7 +16,6 @@ const KINDS = [
   {
     KINDS.map((k) => (
       <button type="button" data-filter={k.key} class:list={[show === k.key && "on"]}>
-        <span class={`dot k-${k.key}`} />
         {k.label} <span class="soft" data-count={k.key}>{counts?.[k.key]}</span>
       </button>
     ))

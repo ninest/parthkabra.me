@@ -19,7 +19,7 @@ export type Row = {
   /** "Dec 2026" */
   when: string;
   desc?: string;
-  /** A post's first category, a thread's size ("3 notes"), a search result's line of date and categories */
+  /** A thread's size ("3 notes"), a search result's line of kind, date and categories */
   meta?: string;
   /** A job's logo */
   icon?: string;
@@ -52,12 +52,11 @@ export function rowOf(i: Item): Row {
     color: colorOf(i.slug),
   };
   if (i.kind === "work") return { ...row, start: String(fm.startDate ?? ""), icon: pageTheme(i).logo?.src ?? (fm.icon && assetUrl(i, fm.icon)) };
-  if (i.kind === "post") return { ...row, meta: i.categories[0] && categoryTitle(i.categories[0]) };
   if (i.kind === "project") return { ...row, image: i.cover && !/\.(mp4|mov|webm|svg)$/i.test(i.cover) ? mediaUrl(i.cover) : undefined };
   return row;
 }
 
-/** A microblog thread as one row: its first note's title and opening words, how many notes, when it was last added to. */
+/** A microblog thread as one row: its first note's title, how many notes, when it was last added to. */
 export function threadRow(notes: Item[]): Row {
   const [root, last] = [notes[0]!, notes.at(-1)!];
   return {
@@ -65,7 +64,6 @@ export function threadRow(notes: Item[]): Row {
     date: last.date,
     year: last.date.slice(0, 4),
     when: when(last.date),
-    desc: excerpt(root, 170),
     meta: notes.length > 1 ? `${notes.length} notes` : undefined,
   };
 }
@@ -89,8 +87,10 @@ export const timeline = () =>
 /** The tools, each with a colour of its own so that no two cards match. */
 export const toolRows = () => ofKind("tool").map((t, n) => ({ ...rowOf(t), color: PALETTE[(n * 3) % PALETTE.length]! }));
 
+const KIND_NAME: Partial<Record<Kind, string>> = { post: "Post", project: "Project", work: "Work", micro: "Note", tool: "Tool", category: "Category" };
+
 /** Everything search can find, one row each. A note is its own row here, since the words matched are its own.
- *  `meta` is the line under the description: "December 2026 in Blog, AI", a job's dates, a thread's name. */
+ *  `meta` is the line under the description: its kind, then "December 2026 in Blog, AI", a job's dates, a thread's name. */
 export function searchRows(): Row[] {
   const found: Kind[] = ["post", "project", "work", "micro", "tool", "category"];
   return items()
@@ -99,12 +99,11 @@ export function searchRows(): Row[] {
       const row = rowOf(i);
       const month = i.date ? day(i.date).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : "";
       const filed = i.categories.map(categoryTitle).join(", ");
-      const meta =
-        i.kind === "work" ? String(i.frontmatter.dateline ?? month)
-        : i.kind === "tool" ? ["Tool", month].filter(Boolean).join(", ")
-        : i.kind === "category" ? "Category"
-        : i.kind === "micro" ? [month, contextLine(i)].filter(Boolean).join(", ")
-        : month + (filed ? ` in ${filed}` : "");
+      const about =
+        i.kind === "work" ? [String(i.frontmatter.dateline ?? month)]
+        : i.kind === "micro" ? [month, contextLine(i)]
+        : [month + (filed && i.kind !== "category" ? ` in ${filed}` : "")];
+      const meta = [KIND_NAME[i.kind], ...about].filter(Boolean).join(", ");
       return { ...row, desc: i.kind === "micro" ? excerpt(i, 170) : row.desc, meta };
     });
 }
