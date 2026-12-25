@@ -4,6 +4,7 @@
 // mixes kinds without them. How a row is set tells its kind: a project sits on a tint of its card's colour, and a
 // note among other kinds is small and grey.
 import KindPills from "./kind-pills.astro";
+import OverexplainedLogo from "./overexplained-logo.astro";
 import type { Group } from "../lib/rows";
 
 type Props = { groups: Group[]; show?: "all" | "post" | "project" | "work" | "micro"; filters?: boolean; class?: string };
@@ -23,6 +24,7 @@ const counts = Object.fromEntries(["post", "project", "work", "micro"].map((k) =
             <a class="row" data-kind={r.kind} style={r.kind === "project" ? `--ground:${r.color}` : undefined} href={r.href} target={r.external ? "_blank" : undefined} rel={r.external ? "noopener" : undefined}>
               <span class="row-text">
                 <span class="row-title">
+                  {r.overexplained && <OverexplainedLogo />}
                   {r.title}
                   {r.icon && <img class="inline-logo" src={r.icon} alt="" />}
                 </span>

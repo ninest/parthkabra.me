@@ -3,6 +3,7 @@
 // match first. Every row is on the page already, hidden; a search shows the ones it finds, in its order.
 import SearchIcon from "../components/icons/search.astro";
 import KindPills from "../components/kind-pills.astro";
+import OverexplainedLogo from "../components/overexplained-logo.astro";
 import Site from "../layouts/Site.astro";
 import { searchRows } from "../lib/rows";
 import { routes } from "../utils/links";
@@ -22,6 +23,7 @@ import { routes } from "../utils/links";
           <a class="row result" data-kind={r.kind} data-url={r.href} data-title={r.title} href={r.href} target={r.external ? "_blank" : undefined} rel={r.external ? "noopener" : undefined} hidden>
             <span class="result-text">
               <span class="row-title">
+                {r.overexplained && <OverexplainedLogo />}
                 {r.title}
                 {r.icon && <img class="inline-logo" src={r.icon} alt="" />}
               </span>

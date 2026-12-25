@@ -13,6 +13,8 @@ export type Row = {
   title: string;
   href: string;
   external: boolean;
+  /** A post that lives on Overexplained, whose logo goes before its title */
+  overexplained: boolean;
   kind: Kind;
   date: string;
   year: string;
@@ -43,6 +45,7 @@ export function rowOf(i: Item): Row {
     title: i.title,
     href: i.href,
     external: i.external,
+    overexplained: i.external && new URL(i.href).hostname === "overexplained.net",
     kind: i.kind,
     date: i.date,
     year: i.date.slice(0, 4),

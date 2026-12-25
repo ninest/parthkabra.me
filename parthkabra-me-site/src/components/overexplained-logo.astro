@@ -1,0 +1,8 @@
+---
+// Overexplained's logo, before the title of a post that lives there: seven colours in a grid two wide and four tall.
+// Drawn inline rather than as a picture so that its black cell takes the text's colour, and shows on a dark page too.
+// The original is src/components/logo.astro in the poopygoose repo.
+const cells = ["#F8D347", "var(--foreground)", "#DE9033", "#153B9B", "#C83C2B", "#782E66", "#3B8246"];
+---
+
+<svg class="lead-logo" viewBox="0 0 2 4" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="On Overexplained:"><title>On Overexplained</title>{cells.map((fill, n) => <rect x={n % 2} y={Math.floor(n / 2)} width="1" height="1" style={`fill:${fill}`} />)}</svg>

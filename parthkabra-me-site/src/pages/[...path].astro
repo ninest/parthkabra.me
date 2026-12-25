@@ -7,6 +7,7 @@ import NotesIcon from "../components/icons/notes.astro";
 import ReplyIcon from "../components/icons/reply.astro";
 import SubscribeEnd from "../components/subscribe-end.astro";
 import SubscribeFormScript from "../components/subscribe-form-script.astro";
+import OverexplainedLogo from "../components/overexplained-logo.astro";
 import Site from "../layouts/Site.astro";
 import { allItems, bodyOf, formatDate, hasPage, microThreads, ofKind, replyElsewhere, repliesTo as repliesToThread, thread, threadRoot, workByOrder, type Item } from "../lib/content";
 import { render } from "../lib/markdown";
@@ -204,7 +205,7 @@ const view = {
           <div class="sec-head"><h2>{related.title}</h2><a href={section}>All</a></div>
           {related.rows.map((row) => (
             <a class="related" href={row.href} target={row.external ? "_blank" : undefined} rel={row.external ? "noopener" : undefined}>
-              <span class="related-title">{row.title}</span>
+              <span class="related-title">{row.overexplained && <OverexplainedLogo />}{row.title}</span>
               <span class="related-when">{row.when}</span>
             </a>
           ))}
