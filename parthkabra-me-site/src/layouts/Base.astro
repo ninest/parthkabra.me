@@ -17,7 +17,8 @@ const { title, fullTitle, description, accent } = Astro.props.head ?? {};
 
 const pageTitle = fullTitle ?? (title ? `${title} - ${siteName}` : siteName);
 const pageDescription = description ?? "Parth Kabra's personal website";
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+// A built page's pathname names its file (/micro.html, /index.html); its address leaves that off
+const canonicalUrl = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, ""), Astro.site);
 ---
 
 <!doctype html>
