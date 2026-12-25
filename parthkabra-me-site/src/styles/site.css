@@ -119,15 +119,16 @@
 [data-show="all"] .year :not([data-kind="micro"]) + [data-kind="micro"] { padding-top: 9px; }
 [data-show="all"] .year [data-kind="micro"]:not(:has(+ [data-kind="micro"])) { padding-bottom: 9px; }
 
-/* ...and a project sits on a tint of its card's colour, which reaches past the column so that its words still line
+/* A project, among other kinds or on its own, sits on a tint of its card's colour, which reaches past the column so that its words still line
    up with the rest */
-[data-show="all"] .year [data-kind="project"] { margin: 6px -14px; padding: 10px 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ground) 24%, var(--background)); }
-[data-show="all"] .year [data-kind="project"]:hover { box-shadow: inset 0 0 0 2px var(--foreground); }
-[data-show="all"] .year [data-kind="project"] :is(.row-desc, .row-when) { color: color-mix(in srgb, var(--foreground) 68%, transparent); }
+.year [data-kind="project"] { margin: 6px -14px; padding: 10px 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ground) 24%, var(--background)); }
+.year [data-kind="project"]:hover { box-shadow: inset 0 0 0 2px var(--foreground); }
+.year [data-kind="project"] :is(.row-desc, .row-when) { color: color-mix(in srgb, var(--foreground) 68%, transparent); }
 [data-show="all"] .year .row:has(+ [data-kind="project"]) { border-bottom-color: transparent; }
 @media (min-width: 641px) {
   /* a year that opens on a project: its title sits on the year's line */
-  [data-show="all"] .year [data-kind="project"]:first-child { margin-top: -2px; }
+  [data-show="all"] .year [data-kind="project"]:first-child,
+  [data-show="project"] .year [data-kind="project"]:not([data-kind="project"] ~ *) { margin-top: -2px; }
 }
 
 @media (max-width: 640px) {
