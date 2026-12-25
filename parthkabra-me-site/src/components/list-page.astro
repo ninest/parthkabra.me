@@ -1,5 +1,6 @@
 ---
 // The Blog, Projects, Work and Micro pages: every row of one kind, by year.
+// (A built page's pathname ends in .html, which the section leaves off.)
 import ItemIndex from "./item-index.astro";
 import Site from "../layouts/Site.astro";
 import type { Head } from "../layouts/Base.astro";
@@ -10,7 +11,7 @@ const { title, head, show } = Astro.props;
 const rows = timeline().flatMap((g) => g.rows).filter((r) => r.kind === show);
 ---
 
-<Site head={head} section={Astro.url.pathname.replace(/\/$/, "")}>
+<Site head={head} section={Astro.url.pathname.replace(/(\.html|\/)$/, "")}>
   <main class="col">
     <header class="page-head"><h1>{title}</h1></header>
     <ItemIndex groups={byYear(rows)} show={show} />
